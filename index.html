@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dessine le bon logos !</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:Arial,sans-serif;background:#f1f3f8;color:#20243a;text-align:center}
+main{max-width:850px;margin:auto}
+h1{color:#5946c7;margin-bottom:8px}
+.subtitle{margin:0 0 20px;color:#555}
+.panel{background:white;padding:18px;border-radius:16px;margin:14px 0;box-shadow:0 3px 12px #0000000c}
+#target{font-size:27px;font-weight:bold;color:#5946c7;margin:12px}
+#status{font-weight:bold;margin:10px}
+#lives{font-size:25px;letter-spacing:5px}
+canvas{display:block;width:100%;height:auto;border:2px solid #ddd;border-radius:10px;touch-action:none;background:white}
+.tools{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px 0}
+button,select,input{font-size:16px;padding:10px;border:1px solid #ccc;border-radius:9px}
+button{background:#5946c7;color:white;border:0;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+button.secondary{background:#e9e7f8;color:#33267e}
+#analyse{font-size:18px;padding:14px 24px}
+#message{min-height:28px;font-weight:bold;margin:12px}
+.hidden{display:none}
+footer{font-size:12px;color:#777;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Dessine le bon logos !</h1>
+  <p class="subtitle">Dessine exactement le logos demandé. Tu as 3 vies, seras-tu capable de réussir ?</p>
+
+  <section class="panel">
+    <div id="level">Niveau 1 sur 4</div>
+    <div id="lives">❤️ ❤️ ❤️</div>
+    <div>Logo à dessiner :</div>
+    <div id="target">YouTube</div>
+    <div id="progress">Logo 1 sur 3</div>
+  </section>
+
+  <section class="panel">
+    <canvas id="canvas" width="800" height="500"></canvas>
+    <div class="tools">
+      <label>Couleur <input id="color" type="color" value="#000000"></label>
+      <label>Taille <input id="size" type="range" min="2" max="45" value="8"></label>
+      <button class="secondary" id="pen">Crayon</button>
+      <button class="secondary" id="eraser">Gomme</button>
+      <button class="secondary" id="bucket">Pot de peinture</button>
+      <button class="secondary" id="clear">Effacer tout</button>
+    </div>
+    <button id="analyse">Analyse du logos dessiné</button>
+    <div id="message" aria-live="polite"></div>
+  </section>
+
+  <section class="panel hidden" id="end">
+    <h2 id="endTitle">Partie terminée !</h2>
+    <p id="endText"></p>
+    <button id="restart">Nouvelle partie</button>
+  </section>
+  <footer>Amuse-toi bien !</footer>
+</main>
+
+<script>
+const pools = [
+  ["YouTube","Samsung","LEGO","Burger King","TikTok","Snapchat","Spotify"],
+  ["Xbox","Pepsi","Instagram","Copilot","X","YouTube Shorts"],
+  ["KFC","ChatGPT","Calculatrice","Disney+"],
+  ["Starbucks","Paramètres","Plato","Dropbox","Google Agenda"]
+];
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d", {willReadFrequently:true});
+const color = document.getElementById("color");
+const size = document.getElementById("size");
+const message = document.getElementById("message");
+const analyse = document.getElementById("analyse");
+
+let level = 0, index = 0, lives = 3;
+let rounds = [];
+let drawing = false, tool = "pen", lastX = 0, lastY = 0;
+let busy = false;
+
+function shuffle(array) {
+  const copy = [...array];
+  for (let i=copy.length-1;i>0;i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]] = [copy[j],copy[i]];
+  }
+  return copy;
+}
+
+function newGame() {
+  level = 0;
+  index = 0;
+  lives = 3;
+  rounds = pools.map(pool => shuffle(pool).slice(0,3));
+  document.getElementById("end").classList.add("hidden");
+  updateScreen();
+  clearCanvas();
+}
+
+function updateScreen() {
+  document.getElementById("level").textContent = `Niveau ${level+1} sur 4`;
+  document.getElementById("lives").textContent = "❤️ ".repeat(lives) + "🖤 ".repeat(3-lives);
+  document.getElementById("target").textContent = rounds[level][index];
+  document.getElementById("progress").textContent = `Logo ${index+1} sur 3`;
+  message.textContent = "";
+  analyse.disabled = false;
+}
+
+function clearCanvas() {
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+
+function getPosition(event) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x:(event.clientX-rect.left)*canvas.width/rect.width,
+    y:(event.clientY-rect.top)*canvas.height/rect.height
+  };
+}
+
+function startDraw(event) {
+  if (busy) return;
+  event.preventDefault();
+  const p = getPosition(event);
+  if (tool === "bucket") {
+    floodFill(Math.floor(p.x),Math.floor(p.y),color.value);
+    return;
+  }
+  drawing = true;
+  lastX = p.x;
+  lastY = p.y;
+  canvas.setPointerCapture(event.pointerId);
+}
+
+function moveDraw(event) {
+  if (!drawing || busy) return;
+  event.preventDefault();
+  const p = getPosition(event);
+  ctx.beginPath();
+  ctx.moveTo(lastX,lastY);
+  ctx.lineTo(p.x,p.y);
+  ctx.lineWidth = Number(size.value);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = tool === "eraser" ? "#ffffff" : color.value;
+  ctx.stroke();
+  lastX = p.x;
+  lastY = p.y;
+}
+
+function stopDraw() { drawing = false; }
+
+canvas.addEventListener("pointerdown",startDraw);
+canvas.addEventListener("pointermove",moveDraw);
+canvas.addEventListener("pointerup",stopDraw);
+canvas.addEventListener("pointercancel",stopDraw);
+canvas.addEventListener("lostpointercapture",stopDraw);
+
+function hexToRgb(hex) {
+  return [
+    parseInt(hex.slice(1,3),16),
+    parseInt(hex.slice(3,5),16),
+    parseInt(hex.slice(5,7),16)
+  ];
+}
+
+// Remplissage par le pot de peinture.
+function floodFill(startX,startY,hex) {
+  const image = ctx.getImageData(0,0,canvas.width,canvas.height);
+  const data = image.data;
+  const w = canvas.width, h = canvas.height;
+  const start = (startY*w+startX)*4;
+  const old = [data[start],data[start+1],data[start+2],data[start+3]];
+  const replacement = hexToRgb(hex);
+  if (old[0]===replacement[0] && old[1]===replacement[1] &&
+      old[2]===replacement[2] && old[3]===255) return;
+
+  const matches = (i) => Math.abs(data[i]-old[0])<25 &&
+    Math.abs(data[i+1]-old[1])<25 &&
+    Math.abs(data[i+2]-old[2])<25 &&
+    Math.abs(data[i+3]-old[3])<25;
+
+  const stack = [[startX,startY]];
+  let count = 0;
+  while (stack.length && count<canvas.width*canvas.height) {
+    const [x,y] = stack.pop();
+    if (x<0 || y<0 || x>=w || y>=h) continue;
+    const i = (y*w+x)*4;
+    if (!matches(i)) continue;
+    data[i]=replacement[0];
+    data[i+1]=replacement[1];
+    data[i+2]=replacement[2];
+    data[i+3]=255;
+    stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+    count++;
+  }
+  ctx.putImageData(image,0,0);
+}
+
+document.getElementById("pen").onclick = () => tool="pen";
+document.getElementById("eraser").onclick = () => tool="eraser";
+document.getElementById("bucket").onclick = () => tool="bucket";
+document.getElementById("clear").onclick = clearCanvas;
+
+async function analyseDrawing() {
+  if (busy) return;
+  busy = true;
+  analyse.disabled = true;
+  message.textContent = "⏳ L'IA analyse ton dessin...";
+
+  try {
+    const image = canvas.toDataURL("image/png");
+    const logo = rounds[level][index];
+
+    const response = await fetch("/api/analyse", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({image,logo})
+    });
+
+    if (!response.ok) throw new Error("Le serveur d'analyse n'est pas encore prêt.");
+    const result = await response.json();
+
+    if (typeof result.success !== "boolean") {
+      throw new Error("Réponse incorrecte du serveur.");
+    }
+
+    if (result.success) {
+      message.textContent = "🎉 Bravo ! Ton dessin est reconnu !";
+      setTimeout(nextLogo,1000);
+    } else {
+      lives--;
+      document.getElementById("lives").textContent =
+        "❤️ ".repeat(lives) + "🖤 ".repeat(3-lives);
+      if (lives<=0) {
+        finish(false);
+      } else {
+        message.textContent = "❌ Ce n'est pas encore ça ! Tu as perdu une vie.";
+        analyse.disabled = false;
+      }
+    }
+  } catch(error) {
+    message.textContent = "⚠️ " + error.message;
+    analyse.disabled = false;
+  } finally {
+    busy = false;
+  }
+}
+
+function nextLogo() {
+  index++;
+  if (index>=3) {
+    level++;
+    index=0;
+  }
+  if (level>=4) {
+    finish(true);
+  } else {
+    clearCanvas();
+    updateScreen();
+  }
+}
+
+function finish(won) {
+  document.getElementById("end").classList.remove("hidden");
+  document.getElementById("endTitle").textContent =
+    won ? "🏆 Félicitations !" : "💔 Partie terminée";
+  document.getElementById("endText").textContent =
+    won ? "Tu as réussi les 12 logos ! Incroyable !" :
+    "Tu n'as plus de vies. Essaie encore pour réussir les 12 logos !";
+  analyse.disabled = true;
+}
+
+analyse.addEventListener("click",analyseDrawing);
+document.getElementById("restart").addEventListener("click",newGame);
+
+newGame();
+</script>
+</body>
+</html
+

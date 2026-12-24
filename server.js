@@ -1,0 +1,84 @@
+const express = require("express");
+const path = require("path");
+const app = express();
+
+app.use(express.json({ limit: "5mb" }));
+app.use(express.static(__dirname));
+
+const logosAutorises = [
+  "YouTube", "Samsung", "LEGO", "Burger King", "TikTok",
+  "Snapchat", "Spotify", "Xbox", "Pepsi", "Instagram",
+  "Copilot", "X", "YouTube Shorts", "KFC", "ChatGPT",
+  "Calculatrice", "Disney+", "Starbucks", "Paramètres",
+  "Plato", "Dropbox", "Google Agenda"
+];
+
+app.post("/api/analyse", async (req, res) => {
+  try {
+    const { image, logo } = req.body;
+
+    if (!logosAutorises.includes(logo)) {
+      return res.status(400).json({ error: "Logo non autorisé" });
+    }
+
+    if (
+      typeof image !== "string" ||
+      !image.startsWith("data:image/png;base64,") ||
+      image.length > 4_000_000
+    ) {
+      return res.status(400).json({ error: "Image invalide" });
+    }
+
+    const response = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: "gpt-4.1-mini",
+        input: [{
+          role: "user",
+          content: [
+            {
+              type: "input_text",
+              text: `Le joueur devait dessiner le logo de ${logo}. 
+              Observe l'image. Le dessin ressemble-t-il suffisamment 
+              au logo demandé pour être accepté ? Réponds uniquement 
+              par OUI ou NON. Sois tolérant avec les dessins simples.`
+            },
+            {
+              type: "input_image",
+              image_url: image
+            }
+          ]
+        }]
+      })
+    });
+
+    if (!response.ok) {
+      console.error(await response.text());
+      return res.status(502).json({ error: "Erreur du service IA" });
+    }
+
+    const data = await response.json();
+    const texte = (data.output || [])
+      .flatMap(item => item.content || [])
+      .filter(item => item.type === "output_text")
+      .map(item => item.text)
+      .join(" ")
+      .trim()
+      .toUpperCase();
+
+    res.json({ success: texte.startsWith("OUI") });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Erreur serveur" });
+  }
+});
+
+const port = process.env.PORT || 3000;
+app.listen(port, () => {
+  console.log("Serveur lancé sur le port " + port);
+});

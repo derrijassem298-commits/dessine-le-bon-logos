@@ -1,0 +1,15 @@
+{
+  "name": "dessine-le-bon-logos",
+  "version": "1.0.0",
+  "description": "Mon jeu Dessine le bon logos !",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

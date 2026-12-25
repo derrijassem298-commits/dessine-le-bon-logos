@@ -232,6 +232,7 @@ document.getElementById("clear").onclick = clearCanvas;
 
 async function analyseDrawing() {
   if (busy) return;
+
   busy = true;
   analyse.disabled = true;
   message.textContent = "⏳ L'IA analyse ton dessin...";
@@ -240,40 +241,49 @@ async function analyseDrawing() {
     const image = canvas.toDataURL("image/png");
     const logo = rounds[level][index];
 
-    const response = await fetch("/api/analyse", {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({image,logo})
-    });
+    const classifier = await window.classifierPromise;
 
-    if (!response.ok) throw new Error("Le serveur d'analyse n'est pas encore prêt.");
-    const result = await response.json();
+    const predictions = await classifier(image, [
+      `a drawing of the ${logo} logo`,
+      "an unrelated drawing",
+      "a blank white canvas"
+    ]);
 
-    if (typeof result.success !== "boolean") {
-      throw new Error("Réponse incorrecte du serveur.");
-    }
+    const success =
+      predictions[0].label === `a drawing of the ${logo} logo` &&
+      predictions[0].score >= 0.35;
 
-    if (result.success) {
+    if (success) {
       message.textContent = "🎉 Bravo ! Ton dessin est reconnu !";
-      setTimeout(nextLogo,1000);
+      setTimeout(nextLogo, 1000);
     } else {
       lives--;
+
       document.getElementById("lives").textContent =
         "❤️ ".repeat(lives) + "🖤 ".repeat(3-lives);
-      if (lives<=0) {
+
+      if (lives <= 0) {
         finish(false);
       } else {
-        message.textContent = "❌ Ce n'est pas encore ça ! Tu as perdu une vie.";
+        message.textContent =
+          "❌ Ce n'est pas encore ça ! Tu as perdu une vie.";
         analyse.disabled = false;
       }
     }
   } catch(error) {
-    message.textContent = "⚠️ " + error.message;
+    console.error(error);
+    message.textContent = "⚠️ Erreur pendant l'analyse : " + error.message;
     analyse.disabled = false;
   } finally {
     busy = false;
   }
 }
+
+
+
+Attention : cette méthode est expérimentale. CLIP peut se tromper sur les logos dessinés à la main.
+
+Pour l'instant, remplace le code et dis-moi quand c'est fait. Ne touche pas à function nextLogo(). 😊
 
 function nextLogo() {
   index++;

@@ -241,17 +241,27 @@ async function analyseDrawing() {
     const image = canvas.toDataURL("image/png");
     const logo = rounds[level][index];
 
-    const classifier = await window.classifierPromise;
+   const target = `a drawing of the ${logo} logo`;
 
-    const predictions = await classifier(image, [
-      `a drawing of the ${logo} logo`,
-      "an unrelated drawing",
-      "a blank white canvas"
-    ]);
+const predictions = await classifier(image, [
+  target,
+  "a random scribble",
+  "an unrelated doodle",
+  "a drawing of a different logo",
+  "a blank white canvas",
+  "an abstract drawing"
+]);
 
-    const success =
-      predictions[0].label === `a drawing of the ${logo} logo` &&
-     predictions[0].score >= 0.50;
+const targetResult = predictions.find(p => p.label === target);
+
+const otherResults = predictions.filter(p => p.label !== target);
+
+const bestOtherScore = Math.max(...otherResults.map(p => p.score));
+
+const success =
+  targetResult &&
+  targetResult.score >= 0.50 &&
+  targetResult.score >= bestOtherScore + 0.15;
     if (success) {
       message.textContent = "🎉 Bravo ! Ton dessin est reconnu !";
       setTimeout(nextLogo, 1000);

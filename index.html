@@ -8,7 +8,21 @@
 *{box-sizing:border-box}
 body{margin:0;padding:20px;font-family:Arial,sans-serif;background-image:url('logos-background.png');background-size:cover;background-position:center;background-attachment:fixed;background-repeat:no-repeat;color:#20243a;text-align:center}
 main{max-width:850px;margin:auto;display:none}
-#accueil{min-height:80vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px}
+#accueil{
+  min-height:80vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.boite-accueil{
+  background:white;
+  padding:40px;
+  border-radius:20px;
+  text-align:center;
+  box-shadow:0 4px 15px #00000030;
+  max-width:90%;
+}
 h1{color:#5946c7;margin-bottom:8px}
 .subtitle{margin:0 0 20px;color:#555}
 .panel{background:white;padding:18px;border-radius:16px;margin:14px 0;box-shadow:0 3px 12px #0000000c}
@@ -29,6 +43,11 @@ footer{font-size:12px;color:#777;margin-top:20px}
 </head>
 <body>
   <section id="accueil">
+  <div class="boite-accueil">
+    <h1>Dessine le bon logos !</h1>
+    <button onclick="demarrerJeu()">Lancer une partie</button>
+  </div>
+</section>
   <h1>Dessine le bon logos !</h1>
   <button onclick="demarrerJeu()">Lancer une partie</button>
 </section>

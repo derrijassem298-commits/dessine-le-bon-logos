@@ -310,11 +310,15 @@ function nextLogo() {
 
 function finish(won) {
   document.getElementById("end").classList.remove("hidden");
+
   document.getElementById("endTitle").textContent =
-    won ? "🏆 Félicitations !" : "💔 Partie terminée";
+    won ? "🎉 FÉLICITATIONS !" : "💔 GAME OVER";
+
   document.getElementById("endText").textContent =
-    won ? "Tu as réussi les 12 logos ! Incroyable !" :
-    "Tu n'as plus de vies. Essaie encore pour réussir les 12 logos !";
+    won
+      ? "Vous avez réussi les 12 logos ! Bien joué à vous !"
+      : "Peut-être que vous y arriverez à la prochaine partie !";
+
   analyse.disabled = true;
 }
 

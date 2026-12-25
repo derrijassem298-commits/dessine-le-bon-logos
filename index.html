@@ -303,9 +303,12 @@ analyse.addEventListener("click",analyseDrawing);
 document.getElementById("restart").addEventListener("click",newGame);
 
 newGame();
-  function demarrerJeu() {
+ function demarrerJeu() {
   document.getElementById("accueil").style.display = "none";
   document.querySelector("main").style.display = "block";
+
+  document.body.style.backgroundImage = "none";
+  document.body.style.backgroundColor = "white";
 }
 </script>
 </body>

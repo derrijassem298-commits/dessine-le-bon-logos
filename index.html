@@ -241,6 +241,8 @@ async function analyseDrawing() {
     const image = canvas.toDataURL("image/png");
     const logo = rounds[level][index];
 
+    const classifier = await window.classifierPromise;
+
    const target = `a drawing of the ${logo} logo`;
 
 const predictions = await classifier(image, [

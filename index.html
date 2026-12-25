@@ -336,6 +336,10 @@ newGame();
     "zero-shot-image-classification",
     "Xenova/clip-vit-base-patch32"
   );
+
+  window.classifierPromise.catch(error => {
+    console.error("Erreur de chargement de l'IA :", error);
+  });
 </script>
   
 </body>

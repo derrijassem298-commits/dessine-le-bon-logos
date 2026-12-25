@@ -251,7 +251,7 @@ async function analyseDrawing() {
 
     const success =
       predictions[0].label === `a drawing of the ${logo} logo` &&
-     predictions[0].score >= 0.65;
+     predictions[0].score >= 0.35;
 
     if (success) {
       message.textContent = "🎉 Bravo ! Ton dessin est reconnu !";

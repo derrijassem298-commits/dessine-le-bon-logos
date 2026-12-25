@@ -39,6 +39,40 @@ button.secondary{background:#e9e7f8;color:#33267e}
 #message{min-height:28px;font-weight:bold;margin:12px}
 .hidden{display:none}
 footer{font-size:12px;color:#777;margin-top:20px}
+  /* ÉCRAN DE FIN */
+main.game-ended > :not(#end):not(footer) {
+  display: none !important;
+}
+
+#end:not(.hidden) {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  text-align: center;
+  background: #17172b;
+  color: white;
+  padding: 30px;
+  border-radius: 20px;
+}
+
+#endTitle {
+  font-size: 55px;
+  font-weight: 900;
+  margin-bottom: 20px;
+}
+
+#endText {
+  font-size: 24px;
+  margin-bottom: 30px;
+}
+
+#restart {
+  font-size: 22px;
+  padding: 16px 35px;
+  font-weight: bold;
+}
 </style>
 </head>
 <body>

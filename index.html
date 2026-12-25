@@ -312,8 +312,12 @@ newGame();
 }
 </script>
 <script type="module">
-  import { pipeline } from "https://cdn.jsdelivr.net/npm/@xenova/transformers";
-  window.pipelineIA = pipeline;
+  import { pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+
+  window.classifierPromise = pipeline(
+    "zero-shot-image-classification",
+    "Xenova/clip-vit-base-patch32"
+  );
 </script>
   
 </body>

@@ -312,8 +312,11 @@ document.getElementById("restart").addEventListener("click",newGame);
 
 newGame();
  window.demarrerJeu = function() {
-  alert("Le bouton fonctionne !");
-}
+  document.getElementById("accueil").style.display = "none";
+  document.querySelector("main").style.display = "block";
+  document.body.style.backgroundImage = "none";
+  document.body.style.backgroundColor = "white";
+};
 </script>
 <script type="module">
   import { pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";

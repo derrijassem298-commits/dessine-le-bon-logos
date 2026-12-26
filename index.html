@@ -156,8 +156,7 @@ function shuffle(array) {
   return copy;
 }
   function ouvrirBoutique() {
-  document.getElementById("boutique").classList.remove("hidden");
-
+  alert("La boutique fonctionne !");
   document.getElementById("objets").innerHTML =
     objetsBoutique.map(objet =>
      `<p>${objet.nom} — 🪙 ${objet.prix} pièces

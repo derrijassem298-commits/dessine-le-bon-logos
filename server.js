@@ -54,7 +54,7 @@ app.post("/api/analyse", async (req, res) => {
               text: `Le joueur devait dessiner le logo de ${logo}. 
               Observe l'image. Le dessin ressemble-t-il suffisamment 
               au logo demandé pour être accepté ? Réponds uniquement 
-              par OUI ou NON. Sois tolérant avec les dessins simples.`
+              par OUI ou NON.Sois très indulgent ! Accepte les dessins approximatifs, les formes simples, les mauvaises proportions et les logos dessinés avec peu de détails. Si on reconnaît globalement le logo, réponds OUI. Ne refuse pas un dessin simplement parce qu'il n'est pas parfait.
             },
             {
               type: "input_image",

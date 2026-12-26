@@ -163,6 +163,9 @@ function newGame() {
 function updateScreen() {
   document.getElementById("level").textContent = `Niveau ${level+1} sur 4`;
   document.getElementById("lives").textContent = "❤️ ".repeat(lives) + "🖤 ".repeat(3-lives);
+  
+  document.getElementById("coins").textContent = "🪙 " + coins + " pièces";
+
   document.getElementById("target").textContent = rounds[level][index];
   document.getElementById("progress").textContent = `Logo ${index+1} sur 3`;
   message.textContent = "";
@@ -333,8 +336,11 @@ const success =
 function nextLogo() {
   index++;
   if (index>=3) {
-    level++;
-    index=0;
+   const recompenses = [20, 50, 100, 150];
+coins += recompenses[level];
+
+level++;
+index = 0;
   }
   if (level>=4) {
     finish(true);

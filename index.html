@@ -149,6 +149,7 @@ function shuffle(array) {
 }
 
 function newGame() {
+  document.querySelector("main").classList.remove("game-ended");
   level = 0;
   index = 0;
   lives = 3;

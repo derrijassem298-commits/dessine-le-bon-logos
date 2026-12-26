@@ -1,5 +1,6 @@
 const express = require("express");
 const { MongoClient } = require("mongodb");
+const client = new MongoClient(process.env.MONGODB_URI);
 const path = require("path");
 const app = express();
 

@@ -93,6 +93,13 @@ main.game-ended > :not(#end):not(footer) {
     <div id="level">Niveau 1 sur 4</div>
     <div id="lives">❤️ ❤️ ❤️</div>
     <div id="coins">🪙 0 pièces</div>
+    <button onclick="ouvrirBoutique()">🛒 BOUTIQUE</button>
+    <section id="boutique" class="panel hidden">
+  <h2>🛒 MA BOUTIQUE</h2>
+  <p>Choisis un objet à acheter avec tes pièces !</p>
+  <div id="objets"></div>
+  <button onclick="fermerBoutique()">FERMER</button>
+</section>
     <div>Logo à dessiner :</div>
     <div id="target">YouTube</div>
     <div id="progress">Logo 1 sur 3</div>
@@ -148,8 +155,52 @@ function shuffle(array) {
   }
   return copy;
 }
+  function ouvrirBoutique() {
+  document.getElementById("boutique").classList.remove("hidden");
+
+  document.getElementById("objets").innerHTML =
+    objetsBoutique.map(objet =>
+     `<p>${objet.nom} — 🪙 ${objet.prix} pièces
+<button onclick="acheterObjet('${objet.nom}')">ACHETER</button>
+</p>`
+    ).join("");
+}
+
+function fermerBoutique() {
+  document.getElementById("boutique").classList.add("hidden");
+}
+  function acheterObjet(nom) {
+  const objet = objetsBoutique.find(o => o.nom === nom);
+
+  if (coins < objet.prix) {
+    alert("Pas assez de pièces ! 😢");
+    return;
+  }
+
+  coins -= objet.prix;
+  updateScreen();
+
+  if (nom === "❤️ Vie bonus") {
+    lives++;
+    updateScreen();
+    alert("❤️ Tu as gagné une vie !");
+  } else {
+    alert("🎉 Achat réussi : " + nom);
+  }
+
+  ouvrirBoutique();
+}
 
 function newGame() {
+  const objetsBoutique = [
+  { nom: "💡 Indice", prix: 290 },
+  { nom: "❤️ Vie bonus", prix: 300 },
+  { nom: "⏭️ Sauter un niveau", prix: 310 },
+  { nom: "👀 Voir le logo jusqu'à la fin", prix: 255 },
+  { nom: "🖊️ Repasser sur les lignes du logo", prix: 327 },
+  { nom: "🪙 Pack de 1 000 pièces", prix: 2200 },
+  { nom: "🪙 Pack de 2 000 pièces", prix: 3300 }
+];
   document.querySelector("main").classList.remove("game-ended");
   level = 0;
   index = 0;

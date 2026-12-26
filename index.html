@@ -86,6 +86,7 @@ main.game-ended > :not(#end):not(footer) {
 
   
 <main>
+  <div id="pageAccueil">
   <h1>Dessine le bon logos !</h1>
   <p class="subtitle">Dessine exactement le logos demandé. Tu as 3 vies, seras-tu capable de réussir ?</p>
 
@@ -100,10 +101,10 @@ main.game-ended > :not(#end):not(footer) {
   <div id="objets"></div>
   <button onclick="fermerBoutique()">FERMER</button>
 </section>
-    <div>Logo à dessiner :</div>
-    <div id="target">YouTube</div>
-    <div id="progress">Logo 1 sur 3</div>
-  </section>
+    <button onclick="fermerBoutique()">FERMER</button>
+</section>
+  
+
 
   <section class="panel">
     <canvas id="canvas" width="800" height="500"></canvas>
@@ -155,15 +156,93 @@ function shuffle(array) {
   }
   return copy;
 }
+  onst recompensesCalendrier = [
+  50, 70, 100, 200, 50, 70, 100,
+  200, 50, 70, 100, 200, 50, 70,
+  100, 200, 50, 70, 100, 200, 50,
+  70, 100, 200, 50, 70, 100, 200,
+  50, 70, 100
+];
+
+function ouvrirCalendrier() {
+  document.getElementById("calendrier").classList.remove("hidden");
+  document.getElementById("pageAccueil").classList.add("hidden");
+
+  afficherCalendrier();
+}
+
+function fermerCalendrier() {
+  document.getElementById("calendrier").classList.add("hidden");
+  document.getElementById("pageAccueil").classList.remove("hidden");
+}
+
+function afficherCalendrier() {
+  const cases = document.getElementById("casesCalendrier");
+  const maintenant = new Date();
+  const annee = maintenant.getFullYear();
+  const mois = maintenant.getMonth();
+  const jour = maintenant.getDate();
+
+  document.getElementById("moisCalendrier").textContent =
+    maintenant.toLocaleDateString("fr-FR", {
+      month: "long",
+      year: "numeric"
+    });
+
+  const cleMois = annee + "-" + mois;
+  const cleJour = cleMois + "-" + jour;
+  const dejaOuvert = localStorage.getItem("caseOuverte");
+
+  cases.innerHTML = "";
+
+  const joursDansMois = new Date(annee, mois + 1, 0).getDate();
+
+  for (let i = 1; i <= joursDansMois; i++) {
+    const bouton = document.createElement("button");
+    bouton.textContent = i <= jour ? "🎁 " + i : "🔒 " + i;
+    bouton.disabled = i !== jour || dejaOuvert === cleJour;
+
+    bouton.onclick = function() {
+      if (localStorage.getItem("caseOuverte") === cleJour) return;
+
+      let gain = recompensesCalendrier[(i - 1) % recompensesCalendrier.length];
+
+      const hasard = Math.random();
+
+      if (hasard < 0.02) {
+        gain = 0;
+        lives++;
+        alert("❤️ Surprise ! Tu as gagné une vie !");
+      } else if (hasard < 0.04) {
+        gain = 0;
+        alert("💡 Surprise ! Tu as gagné un indice !");
+      }
+
+      coins += gain;
+      localStorage.setItem("caseOuverte", cleJour);
+      updateScreen();
+      afficherCalendrier();
+
+      if (gain > 0) {
+        alert("Bravo ! Tu as gagné " + gain + " pièces ! 🪙");
+      }
+    };
+
+    cases.appendChild(bouton);
+  }
+}
+  
   function ouvrirBoutique() {
-document.getElementById("boutique").classList.remove("hidden");
+  document.getElementById("boutique").classList.remove("hidden");
+
   document.getElementById("objets").innerHTML =
     objetsBoutique.map(objet =>
-     `<p>${objet.nom} — 🪙 ${objet.prix} pièces
-<button onclick="acheterObjet('${objet.nom}')">ACHETER</button>
-</p>`
+      `<p>${objet.nom} — 🪙 ${objet.prix} pièces
+      <button onclick="acheterObjet('${objet.nom}')">ACHETER</button>
+      </p>`
     ).join("");
 }
+ 
 
 function fermerBoutique() {
   document.getElementById("boutique").classList.add("hidden");
@@ -438,7 +517,18 @@ newGame();
     console.error("Erreur de chargement de l'IA :", error);
   });
 </script>
-  
+  </main>
+  <section id="calendrier" class="panel hidden">
+  <h2>🎁 CALENDRIER MYSTÈRE</h2>
+  <p>Ouvre une case chaque jour pour découvrir ton cadeau !</p>
+
+  <div id="moisCalendrier"></div>
+  <div id="casesCalendrier"></div>
+  <p id="messageCalendrier"></p>
+
+  <button onclick="fermerCalendrier()">⬅️ RETOUR AU JEU</button>
+  </section>
+
 </body>
 </html
 

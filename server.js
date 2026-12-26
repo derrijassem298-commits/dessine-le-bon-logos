@@ -2,6 +2,12 @@ const express = require("express");
 const { MongoClient } = require("mongodb");
 const client = new MongoClient(process.env.MONGODB_URI);
 const db = client.db("dessine_bon_logos");
+async function connecterMongoDB() {
+  await client.connect();
+  console.log("MongoDB connecté !");
+}
+
+connecterMongoDB().catch(console.error);
 const path = require("path");
 const app = express();
 

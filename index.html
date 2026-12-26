@@ -101,12 +101,31 @@ main.game-ended > :not(#end):not(footer) {
     <div id="coins">🪙 0 pièces</div>
    <button onclick="ouvrirBoutique()">🛒 BOUTIQUE</button>
 <button onclick="ouvrirCalendrier()">🎁 CALENDRIER</button>
+    <button onclick="ouvrirDefis()">🏆 DÉFIS DU JOUR</button>
 
 <section id="boutique" class="panel hidden">
   <h2>🛒 MA BOUTIQUE</h2>
   <p>Choisis un objet à acheter avec tes pièces !</p>
+  <div id="contenuDefi"></div>
+<button id="validerDefi" onclick="validerDefi()">VALIDER MON DÉFI ⭐</button>
+<p id="resultatDefi"></p>
+  <div id="ecranPerduDefi" class="hidden">
+  <h2>💔 TU AS PERDU TON DÉFI DU JOUR !</h2>
+  <p>Reviens demain et retente ta chance !</p>
+</div>
+
+<div id="ecranGagneDefi" class="hidden">
+  <h2>🎉 FÉLICITATIONS, TU AS GAGNÉ LE DÉFI DU JOUR !</h2>
+  <p id="messageGagneDefi"></p>
+</div>
   <div id="objets"></div>
   <button onclick="fermerBoutique()">FERMER</button>
+</section>
+    <section id="defis" class="panel hidden">
+  <h2>🏆 DÉFIS DU JOUR</h2>
+  <p id="descriptionDefi">Ton défi du jour t'attend !</p>
+      <p id="essaisDefi">❤️ ❤️ ❤️ — 3 essais restants</p>
+<button id="boutonRetourDefi" onclick="fermerDefis()">RETOUR AU JEU</button>
 </section>
   
 
@@ -163,6 +182,160 @@ function shuffle(array) {
   }
   return copy;
 }
+  const defisDuJour = [
+  {
+    type: "enigme",
+    difficulte: "Facile",
+    recompense: 50,
+    question: "Je suis jaune et je brille dans le ciel. Qui suis-je ?",
+    reponse: "soleil"
+  },
+  {
+    type: "dessin",
+    difficulte: "Facile",
+    recompense: 100,
+    question: "Dessine un joli paysage avec un soleil et des montagnes !"
+  },
+  {
+    type: "enigme",
+    difficulte: "Facile",
+    recompense: 120,
+    question: "J'ai quatre pattes et je miaule. Qui suis-je ?",
+    reponse: "chat"
+  },
+  {
+    type: "dessin",
+    difficulte: "Moyen",
+    recompense: 200,
+    question: "Dessine un personnage de manga !"
+  },
+  {
+    type: "dessin",
+    difficulte: "Moyen",
+    recompense: 250,
+    question: "Dessine une ville futuriste !"
+  },
+  {
+    type: "enigme",
+    difficulte: "Moyen",
+    recompense: 300,
+    question: "Je peux être cassé sans être touché. Qui suis-je ?",
+    reponse: "promesse"
+  },
+  {
+    type: "dessin",
+    difficulte: "Difficile",
+    recompense: 450,
+    question: "Dessine un dragon avec beaucoup de détails !"
+  },
+  {
+    type: "dessin",
+    difficulte: "Difficile",
+    recompense: 500,
+    question: "Dessine un château fantastique avec un paysage détaillé !"
+  }
+];
+
+function choisirDefiDuJour() {
+  const jour = new Date().toISOString().slice(0, 10);
+  let numero = 0;
+
+  for (let i = 0; i < jour.length; i++) {
+    numero += jour.charCodeAt(i);
+  }
+
+  return defisDuJour[numero % defisDuJour.length];
+}
+
+let defiActuel = choisirDefiDuJour();
+  function afficherDefi() {
+  const description = document.getElementById("descriptionDefi");
+  const contenu = document.getElementById("contenuDefi");
+
+  description.textContent =
+    "⭐ Défi " + defiActuel.difficulte +
+    " — 🪙 " + defiActuel.recompense + " pièces";
+
+  contenu.innerHTML = `
+    <h3>${defiActuel.question}</h3>
+    ${defiActuel.type === "enigme"
+      ? '<input id="reponseDefi" placeholder="Ta réponse...">'
+      : '<p>Prépare ton dessin ! La validation du dessin sera ajoutée ensuite.</p>'}
+  `;
+}
+  let essaisRestants = 3;
+let defiTermine = false;
+  const dateDuJour = new Date().toLocaleDateString("fr-FR");
+const defiDejaJoue = localStorage.getItem("defiJoue") === dateDuJour;
+  
+  function validerDefi() {
+  if (defiTermine) return;
+
+  if (defiActuel.type === "enigme") {
+    const reponse = document.getElementById("reponseDefi").value
+      .trim()
+      .toLowerCase();
+
+    if (reponse === defiActuel.reponse) {
+      gagnerDefi();
+    } else {
+      essaisRestants--;
+      afficherEssais();
+
+      if (essaisRestants <= 0) {
+        perdreDefi();
+      } else {
+        document.getElementById("resultatDefi").textContent =
+          "Mauvaise réponse ! Essaie encore ❤️";
+      }
+    }
+  } else {
+    document.getElementById("resultatDefi").textContent =
+      "La validation de ce défi arrive bientôt ! 🎨";
+  }
+}
+
+function afficherEssais() {
+  document.getElementById("essaisDefi").textContent =
+    "❤️ ".repeat(essaisRestants) +
+    " — " + essaisRestants + " essais restants";
+}
+
+function perdreDefi() {
+  defiTermine = true;
+
+  document.getElementById("descriptionDefi").classList.add("hidden");
+  document.getElementById("essaisDefi").classList.add("hidden");
+  document.getElementById("contenuDefi").classList.add("hidden");
+  document.getElementById("validerDefi").classList.add("hidden");
+  document.getElementById("resultatDefi").classList.add("hidden");
+document.getElementById("boutonRetourDefi").classList.add("hidden");
+
+  
+  document.getElementById("ecranPerduDefi").classList.remove("hidden");
+}
+
+function gagnerDefi() {
+  if (defiTermine) return;
+
+  defiTermine = true;
+  localStorage.setItem("defiJoue", dateDuJour);
+  coins += defiActuel.recompense;
+  updateScreen();
+  document.getElementById("descriptionDefi").classList.add("hidden");
+  document.getElementById("essaisDefi").classList.add("hidden");
+  document.getElementById("contenuDefi").classList.add("hidden");
+  document.getElementById("validerDefi").classList.add("hidden");
+  document.getElementById("resultatDefi").classList.add("hidden");
+  document.getElementById("boutonRetourDefi").classList.add("hidden");
+
+
+  document.getElementById("messageGagneDefi").textContent =
+    "Tu as gagné " + defiActuel.recompense +
+    " pièces ! Reviens demain et gagne encore et encore !!";
+
+  document.getElementById("ecranGagneDefi").classList.remove("hidden");
+}
   const recompensesCalendrier = [
   50, 70, 100, 200, 50, 70, 100,
   200, 50, 70, 100, 200, 50, 70,
@@ -176,6 +349,25 @@ function ouvrirCalendrier() {
   document.getElementById("pageAccueil").classList.add("hidden");
 
   afficherCalendrier();
+}
+function ouvrirDefis() {
+  document.getElementById("pageAccueil").classList.add("hidden");
+  document.getElementById("defis").classList.remove("hidden");
+
+  if (defiDejaJoue) {
+    document.getElementById("descriptionDefi").textContent =
+      "Tu as déjà joué au défi aujourd'hui ! Reviens demain ❤️";
+    document.getElementById("contenuDefi").classList.add("hidden");
+    document.getElementById("validerDefi").classList.add("hidden");
+    document.getElementById("essaisDefi").classList.add("hidden");
+  } else {
+    afficherDefi();
+  }
+}
+
+function fermerDefis() {
+  document.getElementById("defis").classList.add("hidden");
+  document.getElementById("pageAccueil").classList.remove("hidden");
 }
 
 function fermerCalendrier() {

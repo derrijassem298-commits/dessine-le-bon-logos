@@ -156,7 +156,7 @@ function shuffle(array) {
   return copy;
 }
   function ouvrirBoutique() {
-  alert("La boutique fonctionne !");
+document.getElementById("boutique").classList.remove("hidden");
   document.getElementById("objets").innerHTML =
     objetsBoutique.map(objet =>
      `<p>${objet.nom} — 🪙 ${objet.prix} pièces
@@ -189,9 +189,7 @@ function fermerBoutique() {
 
   ouvrirBoutique();
 }
-
-function newGame() {
-  const objetsBoutique = [
+   const objetsBoutique = [
   { nom: "💡 Indice", prix: 290 },
   { nom: "❤️ Vie bonus", prix: 300 },
   { nom: "⏭️ Sauter un niveau", prix: 310 },
@@ -200,6 +198,9 @@ function newGame() {
   { nom: "🪙 Pack de 1 000 pièces", prix: 2200 },
   { nom: "🪙 Pack de 2 000 pièces", prix: 3300 }
 ];
+
+function newGame() {
+ 
   document.querySelector("main").classList.remove("game-ended");
   level = 0;
   index = 0;

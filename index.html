@@ -448,6 +448,11 @@ const defisDuJour = [
     question:"Dessine un château fantastique avec un paysage détaillé !"
   }
 ];
+  function demarrerJeu() {
+  document.getElementById("accueil").style.display = "none";
+  document.getElementById("ecranComptes").style.display = "block";
+}
+
 
 function choisirDefiDuJour(){
   const jour = new Date().toISOString().slice(0,10);

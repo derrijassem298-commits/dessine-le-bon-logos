@@ -87,7 +87,16 @@ main.game-ended > :not(#end):not(footer) {
   <button onclick="demarrerJeu()">Lancer une partie</button>
   </div>
 </section>
-<section id="ecranComptes" style="display:none; text-align:center; padding:20px;">
+<section id="ecranComptes" style="
+  display:none;
+  background:white;
+  max-width:400px;
+  margin:80px auto;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 4px 20px #0002;
+  text-align:center;
+">
   <h2>Bienvenue !</h2>
 
   <button onclick="afficherInscription()">Créer un compte</button>
@@ -721,6 +730,8 @@ document.getElementById("restart").addEventListener("click",newGame);
 newGame();
 window.demarrerJeu = function() {
   document.getElementById("accueil").style.display = "none";
+  document.body.style.backgroundImage = "none";
+  document.body.style.backgroundColor = "white";
   document.getElementById("ecranComptes").style.display = "block";
 };
   function jouerInvite() {
@@ -750,6 +761,32 @@ window.demarrerJeu = function() {
 function afficherConnexion() {
   document.getElementById("formulaireCompte").style.display = "block";
   document.getElementById("messageCompte").textContent = "Entre ton pseudo et ton mot de passe.";
+}
+  async function envoyerCompte() {
+  const pseudo = document.getElementById("pseudoCompte").value;
+  const motDePasse = document.getElementById("motDePasseCompte").value;
+  const message = document.getElementById("messageCompte");
+
+  message.textContent = "Création du compte...";
+
+  try {
+    const reponse = await fetch("/api/inscription", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pseudo, motDePasse })
+    });
+
+    const resultat = await reponse.json();
+
+    if (!reponse.ok) {
+      message.textContent = resultat.erreur;
+      return;
+    }
+
+    message.textContent = "Compte créé ! Tu peux te connecter.";
+  } catch (erreur) {
+    message.textContent = "Erreur de connexion au serveur.";
+  }
 }
 </script>
   

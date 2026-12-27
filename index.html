@@ -764,19 +764,26 @@ window.afficherConnexion = function() {
   window.modeCompte = "connexion";
   window.modeCompte = "inscription";
 };
- window.envoyerCompte = async function() {
+window.envoyerCompte = async function() {
   const pseudo = document.getElementById("pseudoCompte").value;
   const motDePasse = document.getElementById("motDePasseCompte").value;
   const message = document.getElementById("messageCompte");
 
-  message.textContent = "Création du compte...";
+  const mode = window.modeCompte || "inscription";
+
+  message.textContent = mode === "connexion"
+    ? "Connexion en cours..."
+    : "Création du compte...";
 
   try {
-    const reponse = await fetch("/api/inscription", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pseudo, motDePasse })
-    });
+    const reponse = await fetch(
+      mode === "connexion" ? "/api/connexion" : "/api/inscription",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pseudo, motDePasse })
+      }
+    );
 
     const resultat = await reponse.json();
 
@@ -784,6 +791,15 @@ window.afficherConnexion = function() {
       message.textContent = resultat.erreur;
       return;
     }
+
+    message.textContent = mode === "connexion"
+      ? "Connexion réussie ! 🎉"
+      : "Compte créé ! Tu peux te connecter.";
+
+  } catch (erreur) {
+    message.textContent = "Erreur de connexion au serveur.";
+  }
+};
 
     message.textContent = "Compte créé ! Tu peux te connecter.";
   } catch (erreur) {

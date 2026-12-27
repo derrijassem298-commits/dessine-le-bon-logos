@@ -204,6 +204,20 @@ let level = 0, index = 0, lives = 3, coins = 0;
 let rounds = [];
 let drawing = false, tool = "pen", lastX = 0, lastY = 0;
 let busy = false;
+  async function sauvegarderPieces() {
+  const token = localStorage.getItem("tokenJoueur");
+
+  if (!token) return;
+
+  await fetch("/api/sauvegarder", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": token
+    },
+    body: JSON.stringify({ pieces: coins })
+  });
+}
 
 function shuffle(array) {
   const copy = [...array];
@@ -352,6 +366,7 @@ function gagnerDefi() {
   defiTermine = true;
   localStorage.setItem("defiJoue", dateDuJour);
   coins += defiActuel.recompense;
+  sauvegarderPieces();
   updateScreen();
   document.getElementById("descriptionDefi").classList.add("hidden");
   document.getElementById("essaisDefi").classList.add("hidden");
@@ -449,6 +464,7 @@ function afficherCalendrier() {
       }
 
       coins += gain;
+      sauvegarderPieces();
       localStorage.setItem("caseOuverte", cleJour);
       updateScreen();
       afficherCalendrier();
@@ -486,6 +502,7 @@ function fermerBoutique() {
   }
 
   coins -= objet.prix;
+    sauvegarderPieces();
   updateScreen();
 
   if (nom === "❤️ Vie bonus") {
@@ -696,8 +713,9 @@ const success =
 function nextLogo() {
   index++;
   if (index>=3) {
-   const recompenses = [20, 50, 100, 150];
+  const recompenses = [70, 170, 270, 500];
 coins += recompenses[level];
+    sauvegarderPieces();
 
 level++;
 index = 0;
@@ -798,6 +816,7 @@ window.demarrerJeu = function() {
 
      if (mode === "connexion") {
   message.textContent = "Connexion réussie ! 🎉";
+       localStorage.setItem("tokenJoueur", resultat.token);
 
   document.getElementById("ecranComptes").style.display = "none";
   document.querySelector("main").style.display = "block";

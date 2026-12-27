@@ -756,13 +756,14 @@ window.demarrerJeu = function() {
  window.afficherInscription = function() {
   document.getElementById("formulaireCompte").style.display = "block";
   document.getElementById("messageCompte").textContent = "Choisis ton pseudo et ton mot de passe.";
+   window.modeCompte = "inscription";
 };
 
 window.afficherConnexion = function() {
   document.getElementById("formulaireCompte").style.display = "block";
   document.getElementById("messageCompte").textContent = "Entre ton pseudo et ton mot de passe.";
   window.modeCompte = "connexion";
-  window.modeCompte = "inscription";
+ 
 };
 window.envoyerCompte = async function() {
   const pseudo = document.getElementById("pseudoCompte").value;

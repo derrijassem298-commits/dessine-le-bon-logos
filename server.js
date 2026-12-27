@@ -3,9 +3,17 @@ const { MongoClient } = require("mongodb");
 const crypto = require("crypto");
 const client = new MongoClient(process.env.MONGODB_URI);
 const db = client.db("dessine_bon_logos");
+const joueurs = db.collection("joueurs");
 async function connecterMongoDB() {
   await client.connect();
   console.log("MongoDB connecté !");
+
+  await joueurs.createIndex(
+    { pseudo: 1 },
+    { unique: true }
+  );
+
+  console.log("Comptes prêts !");
 }
 
 connecterMongoDB().catch(console.error);
@@ -85,6 +93,102 @@ app.post("/api/analyse", async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Erreur serveur" });
+  }
+});
+// CREER UN COMPTE
+app.post("/api/inscription", async (req, res) => {
+  try {
+    const { pseudo, motDePasse } = req.body;
+
+    if (!pseudo || !motDePasse || motDePasse.length < 6) {
+      return res.status(400).json({
+        erreur: "Pseudo ou mot de passe invalide (6 caractères minimum)."
+      });
+    }
+
+    const pseudoPropre = pseudo.trim().toLowerCase();
+
+    const existe = await joueurs.findOne({ pseudo: pseudoPropre });
+
+    if (existe) {
+      return res.status(409).json({
+        erreur: "Ce pseudo est déjà utilisé."
+      });
+    }
+
+    const sel = crypto.randomBytes(16).toString("hex");
+
+    const hash = crypto.scryptSync(motDePasse, sel, 64).toString("hex");
+
+    await joueurs.insertOne({
+      pseudo: pseudoPropre,
+      sel,
+      hash,
+      pieces: 0,
+      niveau: 1,
+      progression: {}
+    });
+
+    res.json({
+      message: "Compte créé !",
+      pseudo: pseudoPropre
+    });
+
+  } catch (erreur) {
+    res.status(500).json({
+      erreur: "Impossible de créer le compte."
+    });
+  }
+});
+// CONNEXION A UN COMPTE
+app.post("/api/connexion", async (req, res) => {
+  try {
+    const { pseudo, motDePasse } = req.body;
+
+    if (!pseudo || !motDePasse) {
+      return res.status(400).json({
+        erreur: "Remplis le pseudo et le mot de passe."
+      });
+    }
+
+    const pseudoPropre = pseudo.trim().toLowerCase();
+    const joueur = await joueurs.findOne({ pseudo: pseudoPropre });
+
+    if (!joueur) {
+      return res.status(401).json({
+        erreur: "Pseudo ou mot de passe incorrect."
+      });
+    }
+
+    const hashTest = crypto.scryptSync(
+      motDePasse,
+      joueur.sel,
+      64
+    );
+
+    const hashOriginal = Buffer.from(joueur.hash, "hex");
+
+    if (
+      hashTest.length !== hashOriginal.length ||
+      !crypto.timingSafeEqual(hashTest, hashOriginal)
+    ) {
+      return res.status(401).json({
+        erreur: "Pseudo ou mot de passe incorrect."
+      });
+    }
+
+    res.json({
+      message: "Connexion réussie !",
+      pseudo: joueur.pseudo,
+      pieces: joueur.pieces,
+      niveau: joueur.niveau,
+      progression: joueur.progression
+    });
+
+  } catch (erreur) {
+    res.status(500).json({
+      erreur: "Impossible de se connecter."
+    });
   }
 });
 

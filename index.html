@@ -87,7 +87,20 @@ main.game-ended > :not(#end):not(footer) {
   <button onclick="demarrerJeu()">Lancer une partie</button>
   </div>
 </section>
+<section id="ecranComptes" style="display:none; text-align:center; padding:20px;">
+  <h2>Bienvenue !</h2>
 
+  <button onclick="afficherInscription()">Créer un compte</button>
+  <button onclick="afficherConnexion()">Se connecter</button>
+  <button onclick="jouerInvite()">Jouer en invité</button>
+
+  <div id="formulaireCompte" style="display:none; margin-top:20px;">
+    <input id="pseudoCompte" placeholder="Ton pseudo" maxlength="20">
+    <input id="motDePasseCompte" type="password" placeholder="Ton mot de passe">
+    <button onclick="envoyerCompte()">Valider</button>
+    <p id="messageCompte"></p>
+  </div>
+</section>
 
   
 <main>
@@ -706,13 +719,17 @@ analyse.addEventListener("click",analyseDrawing);
 document.getElementById("restart").addEventListener("click",newGame);
 
 newGame();
- window.demarrerJeu = function() {
+window.demarrerJeu = function() {
   document.getElementById("accueil").style.display = "none";
+  document.getElementById("ecranComptes").style.display = "block";
+};
+  function jouerInvite() {
+  document.getElementById("ecranComptes").style.display = "none";
   document.querySelector("main").style.display = "block";
   document.body.style.backgroundImage = "none";
   document.body.style.backgroundColor = "white";
   newGame();
-};
+}
 </script>
 <script type="module">
   import { pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
@@ -725,6 +742,15 @@ newGame();
   window.classifierPromise.catch(error => {
     console.error("Erreur de chargement de l'IA :", error);
   });
+  function afficherInscription() {
+  document.getElementById("formulaireCompte").style.display = "block";
+  document.getElementById("messageCompte").textContent = "Choisis ton pseudo et ton mot de passe.";
+}
+
+function afficherConnexion() {
+  document.getElementById("formulaireCompte").style.display = "block";
+  document.getElementById("messageCompte").textContent = "Entre ton pseudo et ton mot de passe.";
+}
 </script>
   
   <section id="calendrier" class="panel hidden">

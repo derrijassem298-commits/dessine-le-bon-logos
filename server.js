@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const client = new MongoClient(process.env.MONGODB_URI);
 const db = client.db("dessine_bon_logos");
 const joueurs = db.collection("joueurs");
+const sessions = new Map();
 async function connecterMongoDB() {
   await client.connect();
   console.log("MongoDB connecté !");
@@ -95,7 +96,43 @@ app.post("/api/analyse", async (req, res) => {
     res.status(500).json({ error: "Erreur serveur" });
   }
 });
+// SAUVEGARDER LES PIECES
+app.post("/api/sauvegarder", verifierConnexion, async (req, res) => {
+  try {
+    const { pieces } = req.body;
+
+    if (!Number.isInteger(pieces) || pieces < 0) {
+      return res.status(400).json({
+        erreur: "Nombre de pièces invalide."
+      });
+    }
+
+    await joueurs.updateOne(
+      { pseudo: req.pseudoJoueur },
+      { $set: { pieces } }
+    );
+
+    res.json({ message: "Pièces sauvegardées !" });
+
+  } catch (erreur) {
+    res.status(500).json({
+      erreur: "Impossible de sauvegarder."
+    });
+  }
+});
 // CREER UN COMPTE
+function verifierConnexion(req, res, next) {
+  const token = req.headers.authorization;
+
+  if (!token || !sessions.has(token)) {
+    return res.status(401).json({
+      erreur: "Tu dois être connecté."
+    });
+  }
+
+  req.pseudoJoueur = sessions.get(token);
+  next();
+}
 app.post("/api/inscription", async (req, res) => {
   try {
     const { pseudo, motDePasse } = req.body;
@@ -177,13 +214,18 @@ app.post("/api/connexion", async (req, res) => {
       });
     }
 
-    res.json({
-      message: "Connexion réussie !",
-      pseudo: joueur.pseudo,
-      pieces: joueur.pieces,
-      niveau: joueur.niveau,
-      progression: joueur.progression
-    });
+  const token = crypto.randomBytes(32).toString("hex");
+
+sessions.set(token, joueur.pseudo);
+
+res.json({
+  message: "Connexion réussie !",
+  token,
+  pseudo: joueur.pseudo,
+  pieces: joueur.pieces,
+  niveau: joueur.niveau,
+  progression: joueur.progression
+});
 
   } catch (erreur) {
     res.status(500).json({

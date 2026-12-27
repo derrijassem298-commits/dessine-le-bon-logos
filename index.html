@@ -150,11 +150,13 @@ main.game-ended > :not(#end):not(footer) {
   <div id="ecranPerduDefi" class="hidden">
     <h2>💔 TU AS PERDU TON DÉFI DU JOUR !</h2>
     <p>Reviens demain et retente ta chance !</p>
+    <button onclick="fermerDefis()">RETOUR AU JEU 🎮</button>
   </div>
 
   <div id="ecranGagneDefi" class="hidden">
     <h2>🎉 FÉLICITATIONS, TU AS GAGNÉ LE DÉFI DU JOUR !</h2>
     <p id="messageGagneDefi"></p>
+    <button onclick="fermerDefis()">RETOUR AU JEU 🎮</button>
   </div>
 
   <button id="boutonRetourDefi" onclick="fermerDefis()">RETOUR AU JEU</button>

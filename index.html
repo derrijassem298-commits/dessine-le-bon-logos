@@ -103,30 +103,15 @@ main.game-ended > :not(#end):not(footer) {
 <button onclick="ouvrirCalendrier()">🎁 CALENDRIER</button>
     <button onclick="ouvrirDefis()">🏆 DÉFIS DU JOUR</button>
 
-<section id="boutique" class="panel hidden">
+ 
+ <section id="boutique" class="panel hidden">
   <h2>🛒 MA BOUTIQUE</h2>
   <p>Choisis un objet à acheter avec tes pièces !</p>
-  <div id="contenuDefi"></div>
-<button id="validerDefi" onclick="validerDefi()">VALIDER MON DÉFI ⭐</button>
-<p id="resultatDefi"></p>
-  <div id="ecranPerduDefi" class="hidden">
-  <h2>💔 TU AS PERDU TON DÉFI DU JOUR !</h2>
-  <p>Reviens demain et retente ta chance !</p>
-</div>
-
-<div id="ecranGagneDefi" class="hidden">
-  <h2>🎉 FÉLICITATIONS, TU AS GAGNÉ LE DÉFI DU JOUR !</h2>
-  <p id="messageGagneDefi"></p>
-</div>
   <div id="objets"></div>
   <button onclick="fermerBoutique()">FERMER</button>
 </section>
-    <section id="defis" class="panel hidden">
-  <h2>🏆 DÉFIS DU JOUR</h2>
-  <p id="descriptionDefi">Ton défi du jour t'attend !</p>
-      <p id="essaisDefi">❤️ ❤️ ❤️ — 3 essais restants</p>
-<button id="boutonRetourDefi" onclick="fermerDefis()">RETOUR AU JEU</button>
-</section>
+
+
   
 
 
@@ -152,6 +137,26 @@ main.game-ended > :not(#end):not(footer) {
     <button id="restart">Nouvelle partie</button>
   </section>
   <footer>Amuse-toi bien !</footer>
+    <section id="defis" class="panel hidden">
+  <h2>🏆 DÉFIS DU JOUR</h2>
+  <p id="descriptionDefi">Ton défi du jour t'attend !</p>
+  <p id="essaisDefi">❤️ ❤️ ❤️ — 3 essais restants</p>
+  <div id="contenuDefi"></div>
+  <button id="validerDefi" onclick="validerDefi()">VALIDER MON DÉFI ⭐</button>
+  <p id="resultatDefi"></p>
+
+  <div id="ecranPerduDefi" class="hidden">
+    <h2>💔 TU AS PERDU TON DÉFI DU JOUR !</h2>
+    <p>Reviens demain et retente ta chance !</p>
+  </div>
+
+  <div id="ecranGagneDefi" class="hidden">
+    <h2>🎉 FÉLICITATIONS, TU AS GAGNÉ LE DÉFI DU JOUR !</h2>
+    <p id="messageGagneDefi"></p>
+  </div>
+
+  <button id="boutonRetourDefi" onclick="fermerDefis()">RETOUR AU JEU</button>
+</section>
 </main>
 
 <script>

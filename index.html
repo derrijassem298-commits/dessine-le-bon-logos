@@ -697,7 +697,10 @@ const objetsBoutique = [
 ];
 
 function ouvrirBoutique() {
-  document.getElementById("boutique").classList.remove("hidden");
+  document.getElementById("pageAccueil").style.display = "none";
+
+  const boutique = document.getElementById("boutique");
+  boutique.classList.remove("hidden");
 
   document.getElementById("objets").innerHTML =
     objetsBoutique.map(objet =>
@@ -705,12 +708,16 @@ function ouvrirBoutique() {
       <button onclick="acheterObjet('${objet.nom}')">ACHETER</button>
       </p>`
     ).join("");
+
+  boutique.style.display = "block";
 }
 
 function fermerBoutique() {
   document.getElementById("boutique").classList.add("hidden");
-}
+  document.getElementById("boutique").style.display = "";
 
+  document.getElementById("pageAccueil").style.display = "block";
+}
 function acheterObjet(nom) {
   const objet = objetsBoutique.find(o => o.nom === nom);
 
@@ -1113,6 +1120,7 @@ window.envoyerCompte = async function() {
       message.textContent = "Connexion réussie ! 🎉";
 
       localStorage.setItem("tokenJoueur", resultat.token);
+      document.getElementById("profil").classList.remove("hidden");
 
       document.getElementById("ecranComptes").style.display = "none";
       document.querySelector("main").style.display = "block";

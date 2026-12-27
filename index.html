@@ -1063,6 +1063,23 @@ function jouerInvite() {
 function fermerProfil() {
   document.getElementById("fenetreProfil").classList.add("hidden");
 }
+  function changerAvatar(avatar) {
+  document.getElementById("avatarBouton").textContent = avatar;
+  localStorage.setItem("monAvatar", avatar);
+}
+
+function changerCouleur(couleur) {
+  document.getElementById("avatarBouton").style.backgroundColor = couleur;
+  localStorage.setItem("maCouleur", couleur);
+}
+
+function chargerMonProfil() {
+  const avatar = localStorage.getItem("monAvatar") || "🎮";
+  const couleur = localStorage.getItem("maCouleur") || "#7C3AED";
+
+  document.getElementById("avatarBouton").textContent = avatar;
+  document.getElementById("avatarBouton").style.backgroundColor = couleur;
+}
 </script>
 
 <script type="module">
@@ -1127,6 +1144,12 @@ window.envoyerCompte = async function() {
       message.textContent = "Connexion réussie ! 🎉";
 
       localStorage.setItem("tokenJoueur", resultat.token);
+      chargerMonProfil();
+
+document.getElementById("pseudoProfil").textContent =
+  "Pseudo : " + pseudo;
+
+document.getElementById("profil").classList.remove("hidden");
       document.getElementById("profil").classList.remove("hidden");
 
       document.getElementById("ecranComptes").style.display = "none";

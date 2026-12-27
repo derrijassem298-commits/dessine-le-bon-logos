@@ -762,7 +762,7 @@ window.afficherConnexion = function() {
   document.getElementById("formulaireCompte").style.display = "block";
   document.getElementById("messageCompte").textContent = "Entre ton pseudo et ton mot de passe.";
 };
-  async function envoyerCompte() {
+ window.envoyerCompte = async function() {
   const pseudo = document.getElementById("pseudoCompte").value;
   const motDePasse = document.getElementById("motDePasseCompte").value;
   const message = document.getElementById("messageCompte");
@@ -787,7 +787,7 @@ window.afficherConnexion = function() {
   } catch (erreur) {
     message.textContent = "Erreur de connexion au serveur.";
   }
-}
+};
 </script>
   
   <section id="calendrier" class="panel hidden">

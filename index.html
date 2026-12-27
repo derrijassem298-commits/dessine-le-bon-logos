@@ -796,9 +796,17 @@ window.demarrerJeu = function() {
         return;
       }
 
-      message.textContent = mode === "connexion"
-        ? "Connexion réussie ! 🎉"
-        : "Compte créé ! Tu peux te connecter.";
+     if (mode === "connexion") {
+  message.textContent = "Connexion réussie ! 🎉";
+
+  document.getElementById("ecranComptes").style.display = "none";
+  document.querySelector("main").style.display = "block";
+  document.body.style.backgroundColor = "white";
+
+  newGame();
+} else {
+  message.textContent = "Compte créé ! Tu peux te connecter.";
+}
 
     } catch (erreur) {
       message.textContent = "Erreur de connexion au serveur.";

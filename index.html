@@ -753,15 +753,15 @@ window.demarrerJeu = function() {
   window.classifierPromise.catch(error => {
     console.error("Erreur de chargement de l'IA :", error);
   });
-  function afficherInscription() {
+ window.afficherInscription = function() {
   document.getElementById("formulaireCompte").style.display = "block";
   document.getElementById("messageCompte").textContent = "Choisis ton pseudo et ton mot de passe.";
-}
+};
 
-function afficherConnexion() {
+window.afficherConnexion = function() {
   document.getElementById("formulaireCompte").style.display = "block";
   document.getElementById("messageCompte").textContent = "Entre ton pseudo et ton mot de passe.";
-}
+};
   async function envoyerCompte() {
   const pseudo = document.getElementById("pseudoCompte").value;
   const motDePasse = document.getElementById("motDePasseCompte").value;

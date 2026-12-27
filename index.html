@@ -753,57 +753,57 @@ window.demarrerJeu = function() {
   window.classifierPromise.catch(error => {
     console.error("Erreur de chargement de l'IA :", error);
   });
- window.afficherInscription = function() {
-  document.getElementById("formulaireCompte").style.display = "block";
-  document.getElementById("messageCompte").textContent = "Choisis ton pseudo et ton mot de passe.";
-   window.modeCompte = "inscription";
-};
 
-window.afficherConnexion = function() {
-  document.getElementById("formulaireCompte").style.display = "block";
-  document.getElementById("messageCompte").textContent = "Entre ton pseudo et ton mot de passe.";
-  window.modeCompte = "connexion";
- 
-};
-window.envoyerCompte = async function() {
-  const pseudo = document.getElementById("pseudoCompte").value;
-  const motDePasse = document.getElementById("motDePasseCompte").value;
-  const message = document.getElementById("messageCompte");
+  window.afficherInscription = function() {
+    document.getElementById("formulaireCompte").style.display = "block";
+    document.getElementById("messageCompte").textContent =
+      "Choisis ton pseudo et ton mot de passe.";
+    window.modeCompte = "inscription";
+  };
 
-  const mode = window.modeCompte || "inscription";
+  window.afficherConnexion = function() {
+    document.getElementById("formulaireCompte").style.display = "block";
+    document.getElementById("messageCompte").textContent =
+      "Entre ton pseudo et ton mot de passe.";
+    window.modeCompte = "connexion";
+  };
 
-  message.textContent = mode === "connexion"
-    ? "Connexion en cours..."
-    : "Création du compte...";
+  window.envoyerCompte = async function() {
+    const pseudo = document.getElementById("pseudoCompte").value;
+    const motDePasse = document.getElementById("motDePasseCompte").value;
+    const message = document.getElementById("messageCompte");
 
-  try {
-    const reponse = await fetch(
-      mode === "connexion" ? "/api/connexion" : "/api/inscription",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pseudo, motDePasse })
-      }
-    );
-
-    const resultat = await reponse.json();
-
-    if (!reponse.ok) {
-      message.textContent = resultat.erreur;
-      return;
-    }
+    const mode = window.modeCompte || "inscription";
 
     message.textContent = mode === "connexion"
-      ? "Connexion réussie ! 🎉"
-      : "Compte créé ! Tu peux te connecter.";
+      ? "Connexion en cours..."
+      : "Création du compte...";
 
-  } catch (erreur) {
-    message.textContent = "Erreur de connexion au serveur.";
-  }
-};
+    try {
+      const reponse = await fetch(
+        mode === "connexion" ? "/api/connexion" : "/api/inscription",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pseudo, motDePasse })
+        }
+      );
 
- 
-};
+      const resultat = await reponse.json();
+
+      if (!reponse.ok) {
+        message.textContent = resultat.erreur;
+        return;
+      }
+
+      message.textContent = mode === "connexion"
+        ? "Connexion réussie ! 🎉"
+        : "Compte créé ! Tu peux te connecter.";
+
+    } catch (erreur) {
+      message.textContent = "Erreur de connexion au serveur.";
+    }
+  };
 </script>
   
   <section id="calendrier" class="panel hidden">

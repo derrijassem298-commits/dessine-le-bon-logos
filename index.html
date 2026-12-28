@@ -1192,19 +1192,7 @@ clearCanvas();
   function fermerMode() {
   ouvrirMode(modeActuel);
 }
-  const zone = document.getElementById("zoneDessinPrincipale");
-  const repere = document.getElementById("repereDessinPrincipale");
-
-  repere.appendChild(zone);
-
-  document.getElementById("modeDessin").classList.add("hidden");
-  document.getElementById("pageAccueil").classList.remove("hidden");
-  document.getElementById("analyse").style.display = "block";
-
-  document.getElementById("resultatMode").textContent = "";
-  document.getElementById("retourMode").style.display = "block";
-  document.getElementById("termineMode").style.display = "block";
-}
+  
   async function terminerMode() {
   if (busy) return;
 

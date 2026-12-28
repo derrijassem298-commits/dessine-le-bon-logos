@@ -1164,7 +1164,12 @@ function ouvrirMode(mode) {
       "Dessine " + sujet +
       " de la tête jusqu'au bassin, avec beaucoup de détails et des ombres !";
   }
+const zone = document.getElementById("zoneDessinPrincipale");
+document.getElementById("emplacementMode").appendChild(zone);
 
+document.getElementById("analyse").style.display = "none";
+
+clearCanvas();
   document.getElementById("resultatMode").textContent = "";
 }
 // ==========================================

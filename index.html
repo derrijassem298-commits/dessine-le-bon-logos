@@ -275,6 +275,8 @@ main.game-ended > :not(#end):not(footer){
       <button onclick="ouvrirBoutique()">🛒 BOUTIQUE</button>
       <button onclick="ouvrirCalendrier()">🎁 CALENDRIER</button>
       <button onclick="ouvrirDefis()">🏆 DÉFIS DU JOUR</button>
+      <button onclick="ouvrirMode('paysages')">🏞️ PAYSAGES</button>
+<button onclick="ouvrirMode('mangas')">🎌 MANGAS</button>
 
      
 
@@ -309,6 +311,20 @@ main.game-ended > :not(#end):not(footer){
 
     <footer>Amuse-toi bien !</footer>
   </div>
+  <section id="modeDessin" class="panel hidden">
+  <h2 id="titreMode"></h2>
+  <p id="consigneMode"></p>
+
+  <button id="termineMode" onclick="terminerMode()">
+    TERMINÉ ! 🎨
+  </button>
+
+  <div id="resultatMode"></div>
+
+  <button id="retourMode" onclick="fermerMode()">
+    RETOUR
+  </button>
+</section>
  <section id="boutique" class="panel hidden">
         <h2>🛒 MA BOUTIQUE</h2>
         <p>Choisis un objet à acheter avec tes pièces !</p>
@@ -711,7 +727,7 @@ function afficherCalendrier() {
 const objetsBoutique = [
   { nom: "💡 Indice", prix: 540 },
   { nom: "❤️ Vie bonus", prix: 570 },
-  { nom: "⏭️ Sauter un niveau", prix: 310 },
+  { nom: "⏭️ Sauter un niveau", prix: 770 },
   { nom: "👀 Voir le logo jusqu'à la fin", prix: 990 },
   { nom: "🖊️ Repasser sur les lignes du logo", prix: 1000 },
   { nom: "🪙 Pack de 1 000 pièces", prix: 2200 },

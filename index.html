@@ -1196,6 +1196,76 @@ clearCanvas();
   document.getElementById("retourMode").style.display = "block";
   document.getElementById("termineMode").style.display = "block";
 }
+  async function terminerMode() {
+  if (busy) return;
+
+  busy = true;
+
+  const bouton = document.getElementById("termineMode");
+  bouton.disabled = true;
+  bouton.textContent = "⏳ ANALYSE EN COURS...";
+
+  try {
+    const image = canvas.toDataURL("image/png");
+    const consigne = document.getElementById("consigneMode").textContent;
+    const sujet = consigne.replace(/^Dessine\s*:?\s*/, "");
+    const target = `a drawing of ${sujet}`;
+
+    const classifier = await window.classifierPromise;
+
+    const predictions = await classifier(image, [
+      target,
+      "a random scribble",
+      "an unrelated doodle",
+      "a blank white canvas",
+      "an abstract drawing"
+    ]);
+
+    const resultat = predictions.find(p => p.label === target);
+    const autres = predictions.filter(p => p.label !== target);
+    const meilleurAutre = Math.max(...autres.map(p => p.score));
+
+    const reussi = resultat &&
+      resultat.score >= 0.50 &&
+      resultat.score >= meilleurAutre + 0.15;
+
+    const recompense = modeActuel === "paysages" ? 650 : 790;
+
+    document.getElementById("zoneDessinPrincipale").style.display = "none";
+    document.getElementById("termineMode").style.display = "none";
+
+    const resultatMode = document.getElementById("resultatMode");
+    const retour = document.getElementById("retourMode");
+
+    if (reussi) {
+      coins += recompense;
+      updateScreen();
+      sauvegarderPieces();
+
+      resultatMode.innerHTML =
+        "<h2>🎉 VOUS AVEZ RÉUSSI !</h2>" +
+        `<p>Vous avez gagné ${recompense} pièces !</p>`;
+    } else {
+      resultatMode.innerHTML =
+        "<h2>💔 VOUS AVEZ PERDU</h2>";
+    }
+
+    retour.textContent = modeActuel === "paysages"
+      ? "RETOUR AUX PAYSAGES"
+      : "RETOUR AUX MANGAS";
+
+    retour.style.display = "block";
+
+  } catch (error) {
+    console.error(error);
+    document.getElementById("resultatMode").textContent =
+      "⚠️ Une erreur est arrivée pendant l'analyse.";
+  } finally {
+    busy = false;
+    bouton.disabled = false;
+    bouton.textContent = "TERMINÉ ! 🎨";
+  }
+}
 // ==========================================
 // COMPTES ET MODE INVITÉ
 // ==========================================

@@ -276,13 +276,7 @@ main.game-ended > :not(#end):not(footer){
       <button onclick="ouvrirCalendrier()">🎁 CALENDRIER</button>
       <button onclick="ouvrirDefis()">🏆 DÉFIS DU JOUR</button>
 
-      <section id="boutique" class="panel hidden">
-        <h2>🛒 MA BOUTIQUE</h2>
-        <p>Choisis un objet à acheter avec tes pièces !</p>
-        <div id="objets"></div>
-        <button onclick="fermerBoutique()">FERMER</button>
-      </section>
-    </section>
+     
 
     <section class="panel">
       <div id="target">YouTube</div>
@@ -315,7 +309,13 @@ main.game-ended > :not(#end):not(footer){
 
     <footer>Amuse-toi bien !</footer>
   </div>
-
+ <section id="boutique" class="panel hidden">
+        <h2>🛒 MA BOUTIQUE</h2>
+        <p>Choisis un objet à acheter avec tes pièces !</p>
+        <div id="objets"></div>
+        <button onclick="fermerBoutique()">FERMER</button>
+      </section>
+    </section>
   <section id="defis" class="panel hidden">
     <h2>🏆 DÉFIS DU JOUR</h2>
     <p id="descriptionDefi">Ton défi du jour t'attend !</p>
@@ -719,25 +719,24 @@ const objetsBoutique = [
 ];
 
 function ouvrirBoutique() {
+  document.getElementById("pageAccueil").style.display = "none";
+
   const boutique = document.getElementById("boutique");
-  const objets = document.getElementById("objets");
-
-  objets.innerHTML = objetsBoutique.map(objet => `
-    <p>
-      ${objet.nom} — 🪙 ${objet.prix} pièces
-      <button onclick="acheterObjet('${objet.nom}')">ACHETER</button>
-    </p>
-  `).join("");
-
   boutique.classList.remove("hidden");
   boutique.style.display = "block";
+
+  document.getElementById("objets").innerHTML =
+    objetsBoutique.map(objet => `
+      <p>${objet.nom} — 🪙 ${objet.prix} pièces
+      <button onclick="acheterObjet('${objet.nom}')">ACHETER</button>
+      </p>
+    `).join("");
 }
 
 function fermerBoutique() {
-  const boutique = document.getElementById("boutique");
-
-  boutique.classList.add("hidden");
-  boutique.style.display = "none";
+  document.getElementById("boutique").style.display = "none";
+  document.getElementById("boutique").classList.add("hidden");
+  document.getElementById("pageAccueil").style.display = "block";
 }
 function acheterObjet(nom) {
   const objet = objetsBoutique.find(o => o.nom === nom);

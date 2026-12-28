@@ -1151,9 +1151,55 @@ const paysages = [
   "Un pont suspendu au-dessus d'un canyon",
   "Un paysage lunaire avec la Terre dans le ciel"
 ];
+  function nombreEssais(mode) {
+  const aujourdHui = new Date().toLocaleDateString("fr-CA");
+  const cle = "essais_" + mode;
+
+  let donnees = JSON.parse(localStorage.getItem(cle) || "{}");
+
+  if (donnees.date !== aujourdHui) {
+    donnees = {
+      date: aujourdHui,
+      nombre: 0
+    };
+    localStorage.setItem(cle, JSON.stringify(donnees));
+  }
+
+  return donnees.nombre;
+}
+
+function ajouterEssai(mode) {
+  const aujourdHui = new Date().toLocaleDateString("fr-CA");
+  const cle = "essais_" + mode;
+  const nombre = nombreEssais(mode);
+
+  localStorage.setItem(cle, JSON.stringify({
+    date: aujourdHui,
+    nombre: nombre + 1
+  }));
+}
 
 function ouvrirMode(mode) {
   modeActuel = mode;
+  if (nombreEssais(mode) >= 12) {
+  document.getElementById("pageAccueil").classList.add("hidden");
+  document.getElementById("modeDessin").classList.remove("hidden");
+
+  document.getElementById("titreMode").textContent =
+    "⛔ PLUS D'ESSAIS";
+
+  document.getElementById("consigneMode").textContent =
+    "Vous n'avez plus d'essais pour aujourd'hui.";
+
+  document.getElementById("resultatMode").innerHTML =
+    "<p>Revenez demain et retentez ! ❤️</p>";
+
+  document.getElementById("zoneDessinPrincipale").style.display = "none";
+  document.getElementById("termineMode").style.display = "none";
+  document.getElementById("retourMode").textContent = "RETOUR À L'ACCUEIL";
+  document.getElementById("retourMode").style.display = "block";
+  return;
+}
   
 document.getElementById("retourMode").textContent = "RETOUR";
   document.getElementById("pageAccueil").classList.add("hidden");
@@ -1204,7 +1250,7 @@ function fermerMode() {
   
   async function terminerMode() {
   if (busy) return;
-
+ajouterEssai(modeActuel);
   busy = true;
 
   const bouton = document.getElementById("termineMode");

@@ -719,26 +719,25 @@ const objetsBoutique = [
 ];
 
 function ouvrirBoutique() {
-  document.getElementById("pageAccueil").style.display = "none";
-
   const boutique = document.getElementById("boutique");
-  boutique.classList.remove("hidden");
+  const objets = document.getElementById("objets");
 
-  document.getElementById("objets").innerHTML =
-    objetsBoutique.map(objet =>
-      `<p>${objet.nom} — 🪙 ${objet.prix} pièces
+  objets.innerHTML = objetsBoutique.map(objet => `
+    <p>
+      ${objet.nom} — 🪙 ${objet.prix} pièces
       <button onclick="acheterObjet('${objet.nom}')">ACHETER</button>
-      </p>`
-    ).join("");
+    </p>
+  `).join("");
 
+  boutique.classList.remove("hidden");
   boutique.style.display = "block";
 }
 
 function fermerBoutique() {
-  document.getElementById("boutique").classList.add("hidden");
-  document.getElementById("boutique").style.display = "";
+  const boutique = document.getElementById("boutique");
 
-  document.getElementById("pageAccueil").style.display = "block";
+  boutique.classList.add("hidden");
+  boutique.style.display = "none";
 }
 function acheterObjet(nom) {
   const objet = objetsBoutique.find(o => o.nom === nom);

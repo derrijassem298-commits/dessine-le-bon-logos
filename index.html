@@ -461,10 +461,11 @@ function choisirDefiDuJour(){
   for(let i=0;i<jour.length;i++){
     numero += jour.charCodeAt(i);
   }
-  let defiActuel = choisirDefiDuJour();
+
 
   return defisDuJour[numero % defisDuJour.length];
 }
+    let defiActuel = choisirDefiDuJour();
 pools[1].push(
 "Roblox", "Minecraft", "Nintendo", "PlayStation",
   "Chrome", "Firefox", "WhatsApp", "Discord",

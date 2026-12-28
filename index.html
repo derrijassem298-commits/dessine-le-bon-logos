@@ -1196,8 +1196,10 @@ function ouvrirMode(mode) {
 
   document.getElementById("zoneDessinPrincipale").style.display = "none";
   document.getElementById("termineMode").style.display = "none";
-  document.getElementById("retourMode").textContent = "RETOUR À L'ACCUEIL";
-  document.getElementById("retourMode").style.display = "block";
+  const retour = document.getElementById("retourMode");
+retour.textContent = "RETOUR À L'ACCUEIL";
+retour.style.display = "block";
+retour.onclick = fermerMode;
   return;
 }
   

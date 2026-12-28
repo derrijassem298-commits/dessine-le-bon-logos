@@ -335,7 +335,7 @@ main.game-ended > :not(#end):not(footer){
 
   <div id="resultatMode"></div>
 
-  <button id="retourMode" onclick="fermerMode()">
+  <button id="retourMode" onclick="ouvrirMode(modeActuel)">
     RETOUR
   </button>
 </section>
@@ -1154,11 +1154,11 @@ const paysages = [
 
 function ouvrirMode(mode) {
   modeActuel = mode;
-
+  
+document.getElementById("retourMode").textContent = "RETOUR";
   document.getElementById("pageAccueil").classList.add("hidden");
   document.getElementById("modeDessin").classList.remove("hidden");
-  document.getElementById("retourMode").textContent = "RETOUR";
-
+  
   let sujet;
 
   if (mode === "paysages") {

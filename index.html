@@ -1176,6 +1176,13 @@ function ouvrirMode(mode) {
   }
 const zone = document.getElementById("zoneDessinPrincipale");
 document.getElementById("emplacementMode").appendChild(zone);
+  zone.style.display = "block";
+
+document.getElementById("termineMode").style.display = "block";
+document.getElementById("termineMode").disabled = false;
+document.getElementById("termineMode").textContent = "TERMINÉ ! 🎨";
+
+document.getElementById("retourMode").style.display = "block";
 
 document.getElementById("analyse").style.display = "none";
 

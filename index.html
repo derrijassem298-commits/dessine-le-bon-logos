@@ -632,11 +632,7 @@ function fermerDefis() {
   const zoneDessin = document.getElementById("zoneDessinPrincipale");
   const emplacementOriginal = document.getElementById("repereDessinPrincipale");
 
-  emplacementOriginal.parentNode.insertBefore(
-    zoneDessin,
-    emplacementOriginal.nextSibling
-  );
-
+  emplacementOriginal.after(zoneDessin);
   document.getElementById("analyse").style.display = "block";
   document.getElementById("defis").classList.add("hidden");
   document.getElementById("pageAccueil").classList.remove("hidden");

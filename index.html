@@ -513,6 +513,7 @@ function afficherDefi() {
   `;
 
   if (defiActuel.type === "dessin") {
+    document.getElementById("analyse").style.display = "none";
     emplacement.appendChild(zoneDessin);
   }
 }
@@ -636,6 +637,7 @@ function fermerDefis() {
 
   document.getElementById("defis").classList.add("hidden");
   document.getElementById("pageAccueil").classList.remove("hidden");
+  document.getElementById("analyse").style.display = "block";
 }
 function fermerCalendrier() {
   document.getElementById("calendrier").classList.add("hidden");

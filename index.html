@@ -292,6 +292,7 @@ main.game-ended > :not(#end):not(footer){
         <label>Couleur <input id="color" type="color" value="#000000"></label>
         <label>Taille <input id="size" type="range" min="2" max="45" value="8"></label>
         <button class="secondary" id="pen">Crayon</button>
+        <button class="secondary" id="shadow">🌑 Ombre</button>
         <button class="secondary" id="eraser">Gomme</button>
         <button class="secondary" id="bucket">Pot de peinture</button>
         <button class="secondary" id="clear">Effacer tout</button>
@@ -1067,7 +1068,85 @@ analyse.addEventListener("click", analyseDrawing);
 document.getElementById("restart").addEventListener("click", newGame);
 
 newGame();
+let modeActuel = "";
 
+const personnagesMangas = [
+  "Goku Super Saiyan",
+  "Naruto",
+  "Gojo",
+  "Vegeta Super Saiyan God",
+  "Luffy",
+  "Madara",
+  "Gohan",
+  "Trunks",
+  "Piccolo",
+  "Sakura",
+  "Sasuke",
+  "Kakashi",
+  "Tanjiro",
+  "Nezuko",
+  "Zenitsu",
+  "Ichigo",
+  "Eren"
+];
+
+const paysages = [
+  "Une maison avec de la fumée, un lac et un bateau",
+  "Une forêt avec une grande cascade",
+  "Une montagne enneigée",
+  "Une plage au coucher du soleil",
+  "Un village sous la pluie",
+  "Une île avec des palmiers",
+  "Un volcan en éruption au loin",
+  "Un château au milieu des montagnes",
+  "Une forêt magique avec des lucioles",
+  "Un désert avec des dunes et un chameau",
+  "Une rivière traversant une vallée",
+  "Un jardin japonais avec un pont rouge",
+  "Une ville futuriste avec des gratte-ciel",
+  "Un phare au bord de la mer",
+  "Une cabane dans une forêt enneigée",
+  "Un champ de fleurs au printemps",
+  "Un moulin près d'une rivière",
+  "Un camping sous les étoiles",
+  "Une cascade dans une jungle",
+  "Un village au bord d'un lac",
+  "Une prairie avec des chevaux",
+  "Une montagne avec un arc-en-ciel",
+  "Une grotte avec un lac lumineux",
+  "Un port avec des bateaux",
+  "Une route traversant une forêt d'automne",
+  "Une petite maison dans les collines",
+  "Une plage avec des tortues",
+  "Un pont suspendu au-dessus d'un canyon",
+  "Un paysage lunaire avec la Terre dans le ciel"
+];
+
+function ouvrirMode(mode) {
+  modeActuel = mode;
+
+  document.getElementById("pageAccueil").classList.add("hidden");
+  document.getElementById("modeDessin").classList.remove("hidden");
+
+  let sujet;
+
+  if (mode === "paysages") {
+    sujet = paysages[Math.floor(Math.random() * paysages.length)];
+    document.getElementById("titreMode").textContent = "🏞️ PAYSAGES";
+    document.getElementById("consigneMode").textContent =
+      "Dessine : " + sujet;
+  } else {
+    sujet = personnagesMangas[
+      Math.floor(Math.random() * personnagesMangas.length)
+    ];
+    document.getElementById("titreMode").textContent = "🎌 MANGAS";
+    document.getElementById("consigneMode").textContent =
+      "Dessine " + sujet +
+      " de la tête jusqu'au bassin, avec beaucoup de détails et des ombres !";
+  }
+
+  document.getElementById("resultatMode").textContent = "";
+}
 // ==========================================
 // COMPTES ET MODE INVITÉ
 // ==========================================

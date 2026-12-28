@@ -1157,6 +1157,7 @@ function ouvrirMode(mode) {
 
   document.getElementById("pageAccueil").classList.add("hidden");
   document.getElementById("modeDessin").classList.remove("hidden");
+  document.getElementById("retourMode").textContent = "RETOUR";
 
   let sujet;
 
@@ -1189,7 +1190,9 @@ document.getElementById("analyse").style.display = "none";
 clearCanvas();
   document.getElementById("resultatMode").textContent = "";
 }
- function fermerMode() {
+function fermerMode() {
+  ouvrirMode(modeActuel);
+}
   const zone = document.getElementById("zoneDessinPrincipale");
   const repere = document.getElementById("repereDessinPrincipale");
 

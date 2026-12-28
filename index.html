@@ -1189,9 +1189,17 @@ document.getElementById("analyse").style.display = "none";
 clearCanvas();
   document.getElementById("resultatMode").textContent = "";
 }
-  function fermerMode() {
-  ouvrirMode(modeActuel);
+ function fermerMode() {
+  const zone = document.getElementById("zoneDessinPrincipale");
+  const repere = document.getElementById("repereDessinPrincipale");
+
+  repere.appendChild(zone);
+
+  document.getElementById("modeDessin").classList.add("hidden");
+  document.getElementById("pageAccueil").classList.remove("hidden");
+  document.getElementById("analyse").style.display = "block";
 }
+ 
   
   async function terminerMode() {
   if (busy) return;

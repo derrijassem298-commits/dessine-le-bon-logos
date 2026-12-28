@@ -1075,8 +1075,7 @@ function jouerInvite() {
 
   localStorage.removeItem("tokenJoueur");
   coins = 0;
-
-  newGame();
+newGame();
 }
   function ouvrirProfil() {
   document.getElementById("fenetreProfil").classList.remove("hidden");
@@ -1102,6 +1101,16 @@ function chargerMonProfil() {
   document.getElementById("avatarBouton").textContent = avatar;
   document.getElementById("avatarBouton").style.backgroundColor = couleur;
 }
+  window.connecterAvecCompte = function(nombrePieces, pseudo) {
+  coins = Number(nombrePieces) || 0;
+
+  document.getElementById("pseudoProfil").textContent =
+    "Pseudo : " + pseudo;
+
+  document.getElementById("profil").classList.remove("hidden");
+
+  newGame();
+};
 </script>
 
 <script type="module">
@@ -1178,7 +1187,7 @@ document.getElementById("profil").classList.remove("hidden");
       document.querySelector("main").style.display = "block";
       document.body.style.backgroundColor = "white";
 
-      newGame();
+     window.connecterAvecCompte(resultat.pieces || 0, pseudo);
     } else {
       message.textContent = "Compte créé ! Tu peux te connecter.";
     }

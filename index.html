@@ -950,6 +950,11 @@ document.getElementById("pen").onclick = () => tool = "pen";
 document.getElementById("eraser").onclick = () => tool = "eraser";
 document.getElementById("bucket").onclick = () => tool = "bucket";
 document.getElementById("clear").onclick = clearCanvas;
+  document.getElementById("shadow").onclick = () => {
+  shadowActive = !shadowActive;
+  document.getElementById("shadow").textContent =
+    shadowActive ? "🌑 Ombre activée" : "🌑 Ombre";
+};
 
 // ==========================================
 // ANALYSE IA

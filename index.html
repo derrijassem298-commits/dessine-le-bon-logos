@@ -282,6 +282,7 @@ main.game-ended > :not(#end):not(footer){
     <section class="panel">
       <div id="target">YouTube</div>
       <div id="progress">Logo 1 sur 3</div>
+      <div id="zoneDessinPrincipale">
 
       <canvas id="canvas" width="800" height="500"></canvas>
 
@@ -296,6 +297,7 @@ main.game-ended > :not(#end):not(footer){
 
       <button id="analyse">Analyse du logo dessiné</button>
       <div id="message" aria-live="polite"></div>
+        </div>
     </section>
 
     <section class="panel hidden" id="end">
@@ -496,6 +498,8 @@ pools[3].push(
 function afficherDefi() {
   const description = document.getElementById("descriptionDefi");
   const contenu = document.getElementById("contenuDefi");
+  const zoneDessin = document.getElementById("zoneDessinPrincipale");
+  const emplacement = document.getElementById("emplacementDessinDefi");
 
   description.textContent =
     "⭐ Défi " + defiActuel.difficulte +
@@ -505,8 +509,12 @@ function afficherDefi() {
     <h3>${defiActuel.question}</h3>
     ${defiActuel.type === "enigme"
       ? '<input id="reponseDefi" placeholder="Ta réponse...">'
-      : '<p>Prépare ton dessin ! La validation du dessin sera ajoutée ensuite.</p>'}
+      : '<p>Dessine ton défi ici ! 🎨</p>'}
   `;
+
+  if (defiActuel.type === "dessin") {
+    emplacement.appendChild(zoneDessin);
+  }
 }
 
 let essaisRestants = 3;
@@ -618,10 +626,17 @@ function ouvrirDefis() {
 }
 
 function fermerDefis() {
+  const zoneDessin = document.getElementById("zoneDessinPrincipale");
+  const emplacementOriginal = document.getElementById("message");
+
+  emplacementOriginal.parentNode.insertBefore(
+    zoneDessin,
+    emplacementOriginal.nextSibling
+  );
+
   document.getElementById("defis").classList.add("hidden");
   document.getElementById("pageAccueil").classList.remove("hidden");
 }
-
 function fermerCalendrier() {
   document.getElementById("calendrier").classList.add("hidden");
   document.getElementById("pageAccueil").classList.remove("hidden");

@@ -1421,10 +1421,17 @@ function afficherChoixPersonnalisation(visible) {
 window.couleurInscription = "#7C3AED";
   
 function choisirAvatarInscription(avatar) {
-  avatarInscription = avatar;
-  document.getElementById("avatarBouton").textContent = avatar;
-}
+  window.avatarInscription = avatar;
 
+  document.querySelectorAll("#avatarsInscription button").forEach(b => {
+    b.style.border = "2px solid transparent";
+  });
+
+  const bouton = [...document.querySelectorAll("#avatarsInscription button")]
+    .find(b => b.textContent === avatar);
+
+  if (bouton) bouton.style.border = "3px solid gold";
+}
 function choisirCouleurInscription(couleur) {
   couleurInscription = couleur;
   document.getElementById("avatarBouton").style.backgroundColor = couleur;

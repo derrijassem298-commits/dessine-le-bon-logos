@@ -1308,6 +1308,9 @@ ajouterEssai(modeActuel);
     retour.textContent = modeActuel === "paysages"
       ? "RETOUR AUX PAYSAGES"
       : "RETOUR AUX MANGAS";
+    retour.onclick = function() {
+  ouvrirMode(modeActuel);
+};
 
     retour.style.display = "block";
 

@@ -1399,7 +1399,7 @@ function fermerProfil() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + token
+       "Authorization": token
       },
       body: JSON.stringify({ avatar })
     });
@@ -1425,7 +1425,7 @@ async function changerCouleur(couleur) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + token
+       "Authorization": token
       },
       body: JSON.stringify({ couleur })
     });

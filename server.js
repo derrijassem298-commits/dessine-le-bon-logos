@@ -15,6 +15,10 @@ const db = client.db("dessine_bon_logos");
 const joueurs = db.collection("joueurs");
 const sessions = new Map();
 
+// Les validations sont conservées temporairement sur le serveur.
+// Le navigateur ne peut donc pas simplement inventer une victoire.
+const validationsDefis = new Map();
+
 app.use(express.json({ limit: "5mb" }));
 app.use(express.static(__dirname));
 
@@ -56,11 +60,11 @@ function verifierConnexion(req, res, next) {
 
 function imageValide(image) {
   return typeof image === "string" &&
-    image.startsWith("data:image/png;base64,") &&
+    /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(image) &&
     image.length <= 4000000;
 }
 
-// Date française fiable, au format AAAA-MM-JJ.
+// Date française fiable au format AAAA-MM-JJ.
 function dateFrance() {
   const parties = new Intl.DateTimeFormat("fr-CA", {
     timeZone: "Europe/Paris",
@@ -318,10 +322,52 @@ function normaliser(texte) {
     .replace(/\s+/g, " ");
 }
 
+// Demande à l'IA de vérifier une image.
+async function verifierImageAvecIA(image, consigne) {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error("La clé OpenAI manque dans Render.");
+  }
+
+  const response = await fetch("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`
+    },
+    body: JSON.stringify({
+      model: "gpt-4.1-mini",
+      input: [{
+        role: "user",
+        content: [
+          { type: "input_text", text: consigne },
+          { type: "input_image", image_url: image }
+        ]
+      }]
+    })
+  });
+
+  if (!response.ok) {
+    console.error("Erreur OpenAI :", await response.text());
+    throw new Error("Le service de vérification est indisponible.");
+  }
+
+  const data = await response.json();
+
+  const texte = (data.output || [])
+    .flatMap(item => item.content || [])
+    .filter(item => item.type === "output_text")
+    .map(item => item.text)
+    .join(" ")
+    .trim()
+    .toUpperCase();
+
+  return texte.startsWith("OUI");
+}
+
 // ANALYSE D'UN LOGO
 app.post("/api/analyse", async (req, res) => {
   try {
-    const { image, logo } = req.body;
+    const { image, logo } = req.body || {};
 
     if (!logosAutorises.includes(logo)) {
       return res.status(400).json({ error: "Logo non autorisé" });
@@ -331,49 +377,73 @@ app.post("/api/analyse", async (req, res) => {
       return res.status(400).json({ error: "Image invalide" });
     }
 
-    if (!process.env.OPENAI_API_KEY) {
-      return res.status(500).json({ error: "Clé OpenAI manquante." });
-    }
+    const success = await verifierImageAvecIA(
+      image,
+      `Le joueur devait dessiner le logo de ${logo}. ` +
+      "Est-ce que son dessin ressemble suffisamment au logo demandé ? " +
+      "Réponds uniquement par OUI ou NON. Sois très indulgent."
+    );
 
-    const response = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`
-      },
-      body: JSON.stringify({
-        model: "gpt-4.1-mini",
-        input: [{
-          role: "user",
-          content: [
-            {
-              type: "input_text",
-              text: `Le joueur devait dessiner le logo de ${logo}. Est-ce que son dessin ressemble suffisamment au logo demandé ? Réponds uniquement par OUI ou NON. Sois très indulgent.`
-            },
-            { type: "input_image", image_url: image }
-          ]
-        }]
-      })
-    });
-
-    if (!response.ok) {
-      console.error("Erreur OpenAI :", await response.text());
-      return res.status(502).json({ error: "Erreur du service IA" });
-    }
-
-    const data = await response.json();
-    const texte = (data.output || [])
-      .flatMap(item => item.content || [])
-      .filter(item => item.type === "output_text")
-      .map(item => item.text)
-      .join(" ")
-      .trim()
-      .toUpperCase();
-
-    res.json({ success: texte.startsWith("OUI") });
+    res.json({ success });
   } catch (error) {
     console.error("Erreur analyse :", error);
-    res.status(500).json({ error: "Erreur serveur" });
+    res.status(502).json({ error: "Impossible de vérifier le dessin." });
+  }
+});
+
+// VÉRIFIER UN DÉFI DESSINÉ
+app.post("/api/analyse-defi", verifierConnexion, async (req, res) => {
+  try {
+    const date = dateFrance();
+    const defi = obtenirDefiDuJour(date);
+    const { image } = req.body || {};
+
+    if (defi.type !== "dessin") {
+      return res.status(400).json({
+        erreur: "Ce défi ne se vérifie pas avec un dessin classique."
+      });
+    }
+
+    if (!imageValide(image)) {
+      return res.status(400).json({ erreur: "Image invalide." });
+    }
+
+    const joueur = await joueurs.findOne({ pseudo: req.pseudoJoueur });
+    const essais = joueur?.defisDuJour?.[date]?.essais || 0;
+
+    if (essais < 1 || essais >= 3) {
+      return res.status(409).json({
+        erreur: "Tu dois avoir un essai disponible."
+      });
+    }
+
+    const correct = await verifierImageAvecIA(
+      image,
+      `Le défi demandé est : "${defi.question}". ` +
+      "Regarde le dessin de l'enfant. Est-ce qu'il représente clairement " +
+      "ce qui est demandé ? Réponds uniquement par OUI ou NON. " +
+      "Sois très indulgent avec les dessins d'enfants."
+    );
+
+    if (!correct) {
+      return res.json({ success: false });
+    }
+
+    const validationId = crypto.randomBytes(24).toString("hex");
+
+    validationsDefis.set(validationId, {
+      pseudo: req.pseudoJoueur,
+      date,
+      defiId: defi.id,
+      expiration: Date.now() + 5 * 60 * 1000
+    });
+
+    res.json({ success: true, validationId });
+  } catch (error) {
+    console.error("Erreur vérification défi :", error);
+    res.status(502).json({
+      erreur: "Impossible de vérifier le dessin pour le moment."
+    });
   }
 });
 
@@ -382,55 +452,59 @@ app.post("/api/inscription", async (req, res) => {
   try {
     const { pseudo, motDePasse, avatar, couleur } = req.body;
 
-    if (
-      typeof pseudo !== "string" ||
-      typeof motDePasse !== "string" ||
-      pseudo.trim().length < 2 ||
-      pseudo.trim().length > 20 ||
-      motDePasse.length < 6
-    ) {
-      return res.status(400).json({
-        erreur: "Pseudo de 2 à 20 caractères et mot de passe de 6 caractères minimum."
-      });
+    if (!pseudo || !motDePasse) {
+      return res.status(400).json({ erreur: "Remplis tous les champs." });
     }
 
     const pseudoPropre = pseudo.trim().toLowerCase();
 
-    if (await joueurs.findOne({ pseudo: pseudoPropre })) {
-      return res.status(409).json({ erreur: "Ce pseudo est déjà utilisé." });
+    if (pseudoPropre.length < 2 || pseudoPropre.length > 20) {
+      return res.status(400).json({ erreur: "Le pseudo doit faire entre 2 et 20 caractères." });
     }
+
+    if (motDePasse.length < 6) {
+      return res.status(400).json({ erreur: "Le mot de passe doit faire au moins 6 caractères." });
+    }
+
+    const avatarFinal = avatarsAutorises.includes(avatar) ? avatar : "🎮";
+    const couleurFinale = couleursAutorisees.includes(couleur) ? couleur : "#7C3AED";
 
     const sel = crypto.randomBytes(16).toString("hex");
     const hash = crypto.scryptSync(motDePasse, sel, 64).toString("hex");
 
     await joueurs.insertOne({
       pseudo: pseudoPropre,
+      motDePasse: hash,
       sel,
-      hash,
       pieces: 0,
       niveau: 1,
       progression: {},
-      avatar: typeof avatar === "string" ? avatar : "🎮",
-      couleur: typeof couleur === "string" ? couleur : "#7C3AED",
+      avatar: avatarFinal,
+      couleur: couleurFinale,
       defisDuJour: {},
       defisTermines: []
     });
 
-    res.json({ message: "Compte créé !", pseudo: pseudoPropre });
+    res.json({ success: true, message: "Compte créé !" });
+
   } catch (erreur) {
-    console.error("Erreur inscription :", erreur);
-    res.status(500).json({ erreur: "Impossible de créer le compte." });
+    if (erreur.code === 11000) {
+      return res.status(409).json({ erreur: "Ce pseudo est déjà utilisé." });
+    }
+
+    console.error(erreur);
+    res.status(500).json({ erreur: "Erreur pendant l'inscription." });
   }
 });
+
 
 // CONNEXION
 app.post("/api/connexion", async (req, res) => {
   try {
     const { pseudo, motDePasse } = req.body;
 
-    if (typeof pseudo !== "string" || typeof motDePasse !== "string" ||
-        !pseudo.trim() || !motDePasse) {
-      return res.status(400).json({ erreur: "Remplis le pseudo et le mot de passe." });
+    if (!pseudo || !motDePasse) {
+      return res.status(400).json({ erreur: "Remplis tous les champs." });
     }
 
     const joueur = await joueurs.findOne({
@@ -441,89 +515,93 @@ app.post("/api/connexion", async (req, res) => {
       return res.status(401).json({ erreur: "Pseudo ou mot de passe incorrect." });
     }
 
-    const hashTest = crypto.scryptSync(motDePasse, joueur.sel, 64);
-    const hashOriginal = Buffer.from(joueur.hash, "hex");
+    const hash = crypto.scryptSync(motDePasse, joueur.sel, 64).toString("hex");
 
-    if (hashTest.length !== hashOriginal.length ||
-        !crypto.timingSafeEqual(hashTest, hashOriginal)) {
+    const hashBon = Buffer.from(joueur.motDePasse, "hex");
+    const hashTest = Buffer.from(hash, "hex");
+
+    if (
+      hashBon.length !== hashTest.length ||
+      !crypto.timingSafeEqual(hashBon, hashTest)
+    ) {
       return res.status(401).json({ erreur: "Pseudo ou mot de passe incorrect." });
     }
 
     const token = crypto.randomBytes(32).toString("hex");
+
     sessions.set(token, joueur.pseudo);
 
     res.json({
-      message: "Connexion réussie !",
+      success: true,
       token,
       pseudo: joueur.pseudo,
-      pieces: joueur.pieces || 0,
-      niveau: joueur.niveau || 1,
-      progression: joueur.progression || {},
-      avatar: joueur.avatar || "🎮",
-      couleur: joueur.couleur || "#7C3AED"
+      pieces: joueur.pieces,
+      niveau: joueur.niveau,
+      progression: joueur.progression,
+      avatar: joueur.avatar,
+      couleur: joueur.couleur
     });
+
   } catch (erreur) {
-    console.error("Erreur connexion :", erreur);
-    res.status(500).json({ erreur: "Impossible de se connecter." });
+    console.error(erreur);
+    res.status(500).json({ erreur: "Erreur pendant la connexion." });
   }
 });
+
 
 // PROFIL
 app.get("/api/profil", verifierConnexion, async (req, res) => {
   try {
     const joueur = await joueurs.findOne(
       { pseudo: req.pseudoJoueur },
-      { projection: { _id: 0, pseudo: 1, pieces: 1, niveau: 1,
-        progression: 1, avatar: 1, couleur: 1 } }
+      { projection: { motDePasse: 0, sel: 0 } }
     );
 
-    if (!joueur) return res.status(404).json({ erreur: "Profil introuvable." });
+    if (!joueur) {
+      return res.status(404).json({ erreur: "Joueur introuvable." });
+    }
 
     res.json({
-      ...joueur,
-      avatar: joueur.avatar || "🎮",
-      couleur: joueur.couleur || "#7C3AED"
+      pseudo: joueur.pseudo,
+      pieces: joueur.pieces,
+      niveau: joueur.niveau,
+      avatar: joueur.avatar,
+      couleur: joueur.couleur
     });
+
   } catch (erreur) {
-    console.error("Erreur profil :", erreur);
-    res.status(500).json({ erreur: "Impossible de charger le profil." });
+    console.error(erreur);
+    res.status(500).json({ erreur: "Erreur du profil." });
   }
 });
 
-// MODIFIER LE PROFIL
+
 app.post("/api/profil", verifierConnexion, async (req, res) => {
   try {
     const { avatar, couleur } = req.body;
 
-    if (avatar !== undefined && !avatarsAutorises.includes(avatar)) {
-      return res.status(400).json({ erreur: "Avatar non autorisé." });
-    }
-
-    if (couleur !== undefined && !couleursAutorisees.includes(couleur)) {
-      return res.status(400).json({ erreur: "Couleur non autorisée." });
-    }
-
-    const modifications = {};
-    if (avatar !== undefined) modifications.avatar = avatar;
-    if (couleur !== undefined) modifications.couleur = couleur;
-
-    if (!Object.keys(modifications).length) {
-      return res.status(400).json({ erreur: "Aucune modification reçue." });
+    if (
+      !avatarsAutorises.includes(avatar) ||
+      !couleursAutorisees.includes(couleur)
+    ) {
+      return res.status(400).json({ erreur: "Avatar ou couleur invalide." });
     }
 
     await joueurs.updateOne(
       { pseudo: req.pseudoJoueur },
-      { $set: modifications }
+      { $set: { avatar, couleur } }
     );
 
-    res.json({ message: "Profil mis à jour !", ...modifications });
+    res.json({ success: true });
+
   } catch (erreur) {
-    console.error("Erreur modification profil :", erreur);
-    res.status(500).json({ erreur: "Impossible de modifier le profil." });
+    console.error(erreur);
+    res.status(500).json({ erreur: "Erreur pendant la modification du profil." });
   }
 });
 
-// SAUVEGARDER LES PIÈCES
+
+// SAUVEGARDE DES PIÈCES
 app.post("/api/sauvegarder", verifierConnexion, async (req, res) => {
   try {
     const { pieces } = req.body;
@@ -537,119 +615,168 @@ app.post("/api/sauvegarder", verifierConnexion, async (req, res) => {
       { $set: { pieces } }
     );
 
-    res.json({ message: "Pièces sauvegardées !" });
+    res.json({ success: true });
+
   } catch (erreur) {
-    console.error("Erreur sauvegarde :", erreur);
-    res.status(500).json({ erreur: "Impossible de sauvegarder." });
+    console.error(erreur);
+    res.status(500).json({ erreur: "Erreur pendant la sauvegarde." });
   }
 });
 
-// CHARGER LE DÉFI DU JOUR
+
+// DÉFI DU JOUR
 app.get("/api/defi-du-jour", async (req, res) => {
   try {
-    const date = dateFrance();
+    const date = obtenirDateDuJour();
     const defi = obtenirDefiDuJour(date);
-    const token = req.headers.authorization;
+
+    const { reponse, ...defiPublic } = defi;
 
     let essaisUtilises = 0;
     let dejaTermine = false;
 
-    if (token && sessions.has(token)) {
-      const joueur = await joueurs.findOne({ pseudo: sessions.get(token) });
-      essaisUtilises = joueur?.defisDuJour?.[date]?.essais || 0;
-      dejaTermine = joueur?.defisTermines?.includes(date) || false;
+    const token = req.headers.authorization;
+    const pseudo = sessions.get(token);
+
+    if (pseudo) {
+      const joueur = await joueurs.findOne({ pseudo });
+
+      if (joueur) {
+        essaisUtilises = joueur.defisDuJour?.[date]?.essais || 0;
+        dejaTermine = joueur.defisTermines?.includes(date) || false;
+      }
     }
 
     res.json({
       date,
-      defi,
+      defi: defiPublic,
       essaisUtilises,
       essaisRestants: Math.max(0, 3 - essaisUtilises),
       dejaTermine,
       perdu: essaisUtilises >= 3 && !dejaTermine
     });
+
   } catch (erreur) {
-    console.error("Erreur défi du jour :", erreur);
-    res.status(500).json({ erreur: "Impossible de charger le défi." });
+    console.error(erreur);
+    res.status(500).json({ erreur: "Impossible de charger le défi du jour." });
   }
 });
 
-// ENREGISTRER UN ESSAI
+
+// COMPTER UN ESSAI
 app.post("/api/defi-du-jour/essai", verifierConnexion, async (req, res) => {
   try {
-    const date = dateFrance();
-    const champ = `defisDuJour.${date}.essais`;
+    const date = obtenirDateDuJour();
 
-    const resultat = await joueurs.updateOne(
-      {
-        pseudo: req.pseudoJoueur,
-        defisTermines: { $ne: date },
-        $or: [
-          { [champ]: { $exists: false } },
-          { [champ]: { $lt: 3 } }
-        ]
-      },
-      { $inc: { [champ]: 1 } }
-    );
+    const joueur = await joueurs.findOne({
+      pseudo: req.pseudoJoueur
+    });
 
-    const joueur = await joueurs.findOne({ pseudo: req.pseudoJoueur });
-    const essaisUtilises = joueur?.defisDuJour?.[date]?.essais || 0;
-
-    if (!resultat.modifiedCount) {
-      return res.status(409).json({
-        erreur: "Tu as déjà utilisé tes 3 essais.",
-        essaisUtilises,
-        perdu: essaisUtilises >= 3
-      });
+    if (!joueur) {
+      return res.status(404).json({ erreur: "Joueur introuvable." });
     }
 
+    const essais = joueur.defisDuJour?.[date]?.essais || 0;
+
+    if (joueur.defisTermines?.includes(date)) {
+      return res.status(400).json({ erreur: "Tu as déjà réussi le défi du jour." });
+    }
+
+    if (essais >= 3) {
+      return res.status(400).json({ erreur: "Tu as utilisé tes 3 essais." });
+    }
+
+    await joueurs.updateOne(
+      { pseudo: req.pseudoJoueur },
+      { $inc: { [`defisDuJour.${date}.essais`]: 1 } }
+    );
+
     res.json({
-      essaisUtilises,
-      essaisRestants: Math.max(0, 3 - essaisUtilises),
-      perdu: essaisUtilises >= 3
+      success: true,
+      essaisRestants: 2 - essais
     });
+
   } catch (erreur) {
-    console.error("Erreur essai défi :", erreur);
+    console.error(erreur);
     res.status(500).json({ erreur: "Impossible d'enregistrer cet essai." });
   }
 });
 
-// VALIDER UNE VICTOIRE ET DONNER LA RÉCOMPENSE
+
+// RÉUSSITE DU DÉFI
 app.post("/api/defi-du-jour/reussite", verifierConnexion, async (req, res) => {
   try {
-    const date = dateFrance();
+    const date = obtenirDateDuJour();
     const defi = obtenirDefiDuJour(date);
-    const { reponse, validationIA } = req.body || {};
 
-    const joueur = await joueurs.findOne({ pseudo: req.pseudoJoueur });
-    const essais = joueur?.defisDuJour?.[date]?.essais || 0;
+    const { reponse, validationId } = req.body;
 
-    if (joueur?.defisTermines?.includes(date)) {
-      return res.status(409).json({ erreur: "Tu as déjà gagné aujourd'hui." });
+    const joueur = await joueurs.findOne({
+      pseudo: req.pseudoJoueur
+    });
+
+    if (!joueur) {
+      return res.status(404).json({ erreur: "Joueur introuvable." });
+    }
+
+    const essais = joueur.defisDuJour?.[date]?.essais || 0;
+
+    if (joueur.defisTermines?.includes(date)) {
+      return res.status(400).json({ erreur: "Défi déjà réussi." });
     }
 
     if (essais < 1 || essais >= 3) {
-      return res.status(409).json({ erreur: "Tu n'as plus d'essais disponibles." });
+      return res.status(400).json({ erreur: "Aucun essai valide disponible." });
     }
 
     let correct = false;
 
     if (defi.type === "enigme") {
-      const saisie = normaliser(reponse);
-      correct = defi.reponse.some(rep => normaliser(rep) === saisie);
-    } else {
-      correct = validationIA === true;
+      const reponsesAcceptees = Array.isArray(defi.reponse)
+        ? defi.reponse
+        : [defi.reponse];
+
+      const reponsePropre = normaliser(reponse || "");
+
+      correct = reponsesAcceptees.some(
+        valeur => normaliser(valeur) === reponsePropre
+      );
+
+      if (!correct) {
+        return res.status(400).json({ erreur: "Mauvaise réponse." });
+      }
+
+    } else if (defi.type === "dessin") {
+      const validation = validationsDefis.get(validationId);
+
+      if (
+        !validation ||
+        validation.pseudo !== req.pseudoJoueur ||
+        validation.date !== date ||
+        validation.defiId !== defi.id ||
+        validation.expiration < Date.now()
+      ) {
+        return res.status(400).json({ erreur: "Le dessin n'a pas été vérifié." });
+      }
+
+      validationsDefis.delete(validationId);
+      correct = true;
+
+    } else if (defi.type === "cherche") {
+      return res.status(400).json({
+        erreur: "Le défi de recherche d'image n'est pas encore activé."
+      });
     }
 
     if (!correct) {
-      return res.status(400).json({ erreur: "Défi non validé." });
+      return res.status(400).json({ erreur: "Défi non réussi." });
     }
 
     const resultat = await joueurs.updateOne(
       {
         pseudo: req.pseudoJoueur,
         defisTermines: { $ne: date },
-        [`defisDuJour.${date}.essais`]: { $lt: 3 }
+        [`defisDuJour.${date}.essais`]: { $gte: 1, $lt: 3 }
       },
       {
         $addToSet: { defisTermines: date },
@@ -657,38 +784,49 @@ app.post("/api/defi-du-jour/reussite", verifierConnexion, async (req, res) => {
       }
     );
 
-    if (!resultat.modifiedCount) {
-      return res.status(409).json({ erreur: "Défi déjà terminé ou essais épuisés." });
+    if (resultat.modifiedCount !== 1) {
+      return res.status(400).json({ erreur: "Le défi a déjà été validé." });
     }
 
-    const joueurApres = await joueurs.findOne({ pseudo: req.pseudoJoueur });
-
     res.json({
-      message: "Bravo ! Défi réussi !",
+      success: true,
       recompense: defi.recompense,
-      pieces: joueurApres?.pieces || 0
+      pieces: (joueur.pieces || 0) + defi.recompense
     });
+
   } catch (erreur) {
-    console.error("Erreur réussite défi :", erreur);
-    res.status(500).json({ erreur: "Impossible d'enregistrer la victoire." });
+    console.error(erreur);
+    res.status(500).json({ erreur: "Erreur pendant la validation du défi." });
   }
 });
 
-// DÉMARRER LE SERVEUR
+
+// DÉCONNEXION
+app.post("/api/deconnexion", verifierConnexion, (req, res) => {
+  const token = req.headers.authorization;
+
+  sessions.delete(token);
+
+  res.json({ success: true });
+});
+
+
+// DÉMARRAGE DU SERVEUR
 async function demarrerServeur() {
   try {
     await client.connect();
-    console.log("MongoDB connecté !");
+
+    const db = client.db("dessine_bon_logos");
+    joueurs = db.collection("joueurs");
 
     await joueurs.createIndex({ pseudo: 1 }, { unique: true });
 
-    console.log("Comptes prêts !");
-
-    app.listen(port, () => {
-      console.log("Serveur lancé sur le port " + port);
+    app.listen(PORT, () => {
+      console.log(`Serveur lancé sur le port ${PORT}`);
     });
+
   } catch (erreur) {
-    console.error("Impossible de démarrer le serveur :", erreur);
+    console.error("Erreur de démarrage :", erreur);
     process.exit(1);
   }
 }

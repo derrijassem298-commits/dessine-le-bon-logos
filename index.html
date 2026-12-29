@@ -586,9 +586,10 @@ let defiTermine = false;
 const dateDuJour = new Date().toLocaleDateString("fr-FR");
 const defiDejaJoue = localStorage.getItem("defiJoue") === dateDuJour;
 
-function validerDefi() {
-  if (defiTermine) return;
+async function validerDefi() {
+  if (defiTermine || busy) return;
 
+  // Vérification des énigmes
   if (defiActuel.type === "enigme") {
     const reponse = document.getElementById("reponseDefi").value
       .trim()
@@ -607,9 +608,65 @@ function validerDefi() {
           "Mauvaise réponse ! Essaie encore ❤️";
       }
     }
-  } else {
+    return;
+  }
+
+  // Analyse du dessin avec la même IA CLIP
+  busy = true;
+
+  const bouton = document.getElementById("validerDefi");
+  bouton.disabled = true;
+  bouton.textContent = "⏳ L'IA ANALYSE TON DESSIN...";
+
+  try {
+    const image = canvas.toDataURL("image/png");
+
+    const sujet = defiActuel.question.replace(/^Dessine\s*:?\s*/i, "");
+    const target = `a drawing of ${sujet}`;
+
+    const classifier = await window.classifierPromise;
+
+    const predictions = await classifier(image, [
+      target,
+      "a random scribble",
+      "an unrelated doodle",
+      "a blank white canvas",
+      "an abstract drawing"
+    ]);
+
+    const resultat = predictions.find(p => p.label === target);
+    const autres = predictions.filter(p => p.label !== target);
+    const meilleurAutre = Math.max(...autres.map(p => p.score));
+
+    const reussi = resultat &&
+      resultat.score >= 0.50 &&
+      resultat.score >= meilleurAutre + 0.15;
+
+    if (reussi) {
+      gagnerDefi();
+    } else {
+      essaisRestants--;
+      afficherEssais();
+
+      if (essaisRestants <= 0) {
+        perdreDefi();
+      } else {
+        document.getElementById("resultatDefi").textContent =
+          "❌ L'IA ne reconnaît pas encore ton dessin. Réessaie ! ❤️";
+      }
+    }
+
+  } catch (error) {
+    console.error(error);
     document.getElementById("resultatDefi").textContent =
-      "La validation de ce défi arrive bientôt ! 🎨";
+      "⚠️ Erreur pendant l'analyse. Réessaie !";
+  } finally {
+    busy = false;
+
+    if (!defiTermine) {
+      bouton.disabled = false;
+      bouton.textContent = "VALIDER MON DÉFI ⭐";
+    }
   }
 }
 

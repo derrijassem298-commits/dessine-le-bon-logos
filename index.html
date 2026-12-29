@@ -1516,8 +1516,12 @@ window.envoyerCompte = async function() {
     if (mode === "connexion") {
       message.textContent = "Connexion réussie ! 🎉";
 
-      localStorage.setItem("tokenJoueur", resultat.token);
-      chargerMonProfil();
+     localStorage.setItem("tokenJoueur", resultat.token);
+
+localStorage.setItem("monAvatar", resultat.avatar || "🎮");
+localStorage.setItem("maCouleur", resultat.couleur || "#7C3AED");
+
+chargerMonProfil();
 
 document.getElementById("pseudoProfil").textContent =
   "Pseudo : " + pseudo;

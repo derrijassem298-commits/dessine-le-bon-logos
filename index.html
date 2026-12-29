@@ -225,8 +225,6 @@ main.game-ended #pageAccueil > :not(#end):not(footer){
   text-align:center;
 ">
   <h2>Bienvenue !</h2>
-<section id="ecranComptes" class="panel">
-  <h2>🎮 Bienvenue dans le jeu !</h2>
 
   <button onclick="afficherInscription()">Créer un compte</button>
   <button onclick="afficherConnexion()">Se connecter</button>
@@ -235,23 +233,24 @@ main.game-ended #pageAccueil > :not(#end):not(footer){
   <div id="formulaireCompte" style="display:none;margin-top:20px;">
     <input id="pseudoCompte" placeholder="Ton pseudo" maxlength="20">
     <input id="motDePasseCompte" type="password" placeholder="Ton mot de passe">
-
     <p>🎮 Choisis ton avatar :</p>
-    <div id="avatarsInscription">
-      <button type="button" onclick="choisirAvatarInscription('🎮')">🎮</button>
-      <button type="button" onclick="choisirAvatarInscription('🚀')">🚀</button>
-      <button type="button" onclick="choisirAvatarInscription('🐼')">🐼</button>
-      <button type="button" onclick="choisirAvatarInscription('🐱')">🐱</button>
-    </div>
-
+<div id="avatarsInscription">
+  <button type="button" onclick="choisirAvatarInscription('🎮')">🎮</button>
+  <button type="button" onclick="choisirAvatarInscription('🚀')">🚀</button>
+  <button type="button" onclick="choisirAvatarInscription('👦')">👦</button>
+  <button type="button" onclick="choisirAvatarInscription('👧')">👧</button>
+  <button type="button" onclick="choisirAvatarInscription('🐼')">🐼</button>
+  <button type="button" onclick="choisirAvatarInscription('🐱')">🐱</button>
+  <button type="button" onclick="choisirAvatarInscription('🐵')">🐵</button>
+</div>
     <p>🎨 Choisis ta couleur :</p>
-    <div id="couleursInscription">
-      <button type="button" style="background:#7C3AED" onclick="choisirCouleurInscription('#7C3AED')">🟣</button>
-      <button type="button" style="background:#2196F3" onclick="choisirCouleurInscription('#2196F3')">🔵</button>
-      <button type="button" style="background:#E91E63" onclick="choisirCouleurInscription('#E91E63')">💗</button>
-      <button type="button" style="background:#4CAF50" onclick="choisirCouleurInscription('#4CAF50')">🟢</button>
-    </div>
-
+<div id="couleursInscription">
+  <button type="button" style="background:#7C3AED" onclick="choisirCouleurInscription('#7C3AED')">🟣</button>
+  <button type="button" style="background:#2196F3" onclick="choisirCouleurInscription('#2196F3')">🔵</button>
+  <button type="button" style="background:#E91E63" onclick="choisirCouleurInscription('#E91E63')">💗</button>
+  <button type="button" style="background:#4CAF50" onclick="choisirCouleurInscription('#4CAF50')">🟢</button>
+  <button type="button" style="background:#FF9800" onclick="choisirCouleurInscription('#FF9800')">🟠</button>
+</div>
     <button onclick="envoyerCompte()">Valider</button>
     <p id="messageCompte"></p>
   </div>
@@ -264,9 +263,31 @@ main.game-ended #pageAccueil > :not(#end):not(footer){
 <div id="fenetreProfil" class="hidden">
   <h3>Mon profil</h3>
   <p id="pseudoProfil"></p>
+
+  <p>Choisis ton avatar :</p>
+  <div id="choixAvatars">
+    <button onclick="changerAvatar('🎮')">🎮</button>
+    <button onclick="changerAvatar('🚀')">🚀</button>
+    <button onclick="changerAvatar('👦')">👦</button>
+    <button onclick="changerAvatar('👧')">👧</button>
+    <button onclick="changerAvatar('🐼')">🐼</button>
+    <button onclick="changerAvatar('🐱')">🐱</button>
+    <button onclick="changerAvatar('🐵')">🐵</button>
+  </div>
+
+  <p>Choisis la couleur :</p>
+  <div id="choixCouleurs">
+    <button style="background:#7C3AED" onclick="changerCouleur('#7C3AED')"></button>
+    <button style="background:#2196F3" onclick="changerCouleur('#2196F3')"></button>
+    <button style="background:#E91E63" onclick="changerCouleur('#E91E63')"></button>
+    <button style="background:#4CAF50" onclick="changerCouleur('#4CAF50')"></button>
+    <button style="background:#FF9800" onclick="changerCouleur('#FF9800')"></button>
+  </div>
+
   <button onclick="fermerProfil()">FERMER</button>
 </div>
- 
+
+<main>
   <div id="pageAccueil">
 
     <h1>Dessine les bons logos !</h1>

@@ -72,69 +72,229 @@ function dateFrance() {
 // LISTE DES DÉFIS
 const defis = [
   {
-    id: "enigme-peche",
-    type: "enigme",
-    difficulte: "Facile",
-    recompense: 150,
-    question: "2 fils et 2 pères vont à la pêche. Ils attrapent 3 poissons et chacun en reçoit un. Comment est-ce possible ?",
-    reponse: ["3 personnes", "trois personnes", "grand pere pere fils", "un grand pere un pere et un fils"]
+    id:"soleil",
+    type:"enigme",
+    difficulte:"Facile",
+    recompense:50,
+    question:"Je suis jaune et je brille dans le ciel. Qui suis-je ?",
+    reponse:["soleil"]
   },
   {
-    id: "enigme-prenom",
-    type: "enigme",
-    difficulte: "Facile",
-    recompense: 100,
-    question: "Je t'appartiens, mais les autres me disent plus souvent que toi. Qui suis-je ?",
-    reponse: ["ton prenom", "prenom", "mon prenom"]
+    id:"paysage",
+    type:"dessin",
+    difficulte:"Facile",
+    recompense:100,
+    question:"Dessine un joli paysage avec un soleil et des montagnes !"
   },
   {
-    id: "paysage-lac",
-    type: "dessin",
-    difficulte: "Facile",
-    recompense: 180,
-    question: "Dessine un paysage avec un lac, un bateau, un soleil couchant, des oiseaux et des nuages."
+    id:"chat",
+    type:"enigme",
+    difficulte:"Facile",
+    recompense:120,
+    question:"J'ai quatre pattes et je miaule. Qui suis-je ?",
+    reponse:["chat"]
   },
   {
-    id: "paysage-montagne",
-    type: "dessin",
-    difficulte: "Moyen",
-    recompense: 300,
-    question: "Dessine une montagne enneigée, une forêt de sapins et une petite rivière."
+    id:"manga",
+    type:"dessin",
+    difficulte:"Moyen",
+    recompense:200,
+    question:"Dessine un personnage de manga !"
   },
   {
-    id: "paysage-foret",
-    type: "dessin",
-    difficulte: "Moyen",
-    recompense: 350,
-    question: "Dessine une forêt mystérieuse avec un grand arbre, des champignons et un rayon de soleil."
+    id:"ville-futuriste",
+    type:"dessin",
+    difficulte:"Moyen",
+    recompense:250,
+    question:"Dessine une ville futuriste !"
   },
   {
-    id: "dragon",
-    type: "dessin",
-    difficulte: "Difficile",
-    recompense: 700,
-    question: "Dessine un dragon détaillé avec des écailles, des ailes et des ombres."
+    id:"promesse",
+    type:"enigme",
+    difficulte:"Moyen",
+    recompense:300,
+    question:"Je peux être cassé sans être touché. Qui suis-je ?",
+    reponse:["promesse"]
   },
   {
-    id: "chateau",
-    type: "dessin",
-    difficulte: "Difficile",
-    recompense: 800,
-    question: "Dessine un château fantastique avec des tours, un pont et un paysage détaillé."
+    id:"dragon-detaille",
+    type:"dessin",
+    difficulte:"Difficile",
+    recompense:450,
+    question:"Dessine un dragon avec beaucoup de détails !"
   },
   {
-    id: "ville-futuriste",
-    type: "dessin",
-    difficulte: "Moyen",
-    recompense: 400,
-    question: "Dessine une ville futuriste avec des immeubles hauts et des véhicules volants."
+    id:"chateau-fantastique",
+    type:"dessin",
+    difficulte:"Difficile",
+    recompense:500,
+    question:"Dessine un château fantastique avec un paysage détaillé !"
   },
   {
-    id: "manga",
-    type: "dessin",
-    difficulte: "Difficile",
-    recompense: 850,
-    question: "Dessine un personnage de manga de la tête jusqu'au bassin, avec des vêtements détaillés et des ombres."
+    id:"etoile",
+    type:"cherche",
+    difficulte:"Facile",
+    recompense:150,
+    question:"Trouve et colorie une étoile dans l'image !",
+    objet:"étoile"
+  },
+  {
+    id:"pikachu",
+    type:"cherche",
+    difficulte:"Moyen",
+    recompense:400,
+    question:"Trouve et colorie Pikachu dans l'image !",
+    objet:"Pikachu"
+  },
+  {
+    id:"goku",
+    type:"dessin",
+    difficulte:"Expert",
+    recompense:890,
+    question:"Dessine Goku en Super Saiyan !"
+  },
+  {
+    id:"naruto",
+    type:"dessin",
+    difficulte:"Difficile",
+    recompense:750,
+    question:"Dessine Naruto en mode ermite !"
+  },
+  {
+    id:"chat-chapeau",
+    type:"dessin",
+    difficulte:"Facile",
+    recompense:180,
+    question:"Dessine un petit chat avec un chapeau !"
+  },
+  {
+    id:"fusee",
+    type:"dessin",
+    difficulte:"Moyen",
+    recompense:320,
+    question:"Dessine une fusée qui voyage dans l'espace !"
+  },
+  {
+    id:"dragon-feu",
+    type:"dessin",
+    difficulte:"Expert",
+    recompense:950,
+    question:"Dessine un dragon légendaire qui crache du feu !"
+  },
+  {
+    id:"sonic",
+    type:"dessin",
+    difficulte:"Moyen",
+    recompense:350,
+    question:"Dessine Sonic en pleine course !"
+  },
+  {
+    id:"robot",
+    type:"dessin",
+    difficulte:"Difficile",
+    recompense:650,
+    question:"Dessine un robot géant dans une ville !"
+  },
+  {
+    id:"maison-nuages",
+    type:"dessin",
+    difficulte:"Facile",
+    recompense:160,
+    question:"Dessine une maison dans les nuages !"
+  },
+  {
+    id:"chateau-hante",
+    type:"dessin",
+    difficulte:"Expert",
+    recompense:850,
+    question:"Dessine un château hanté avec plein de détails !"
+  },
+  {
+    id:"requin",
+    type:"dessin",
+    difficulte:"Moyen",
+    recompense:380,
+    question:"Dessine un requin dans un océan coloré !"
+  },
+  {
+    id:"chien",
+    type:"enigme",
+    difficulte:"Facile",
+    recompense:100,
+    question:"Quel animal aboie ?",
+    reponse:["chien"]
+  },
+  {
+    id:"horloge",
+    type:"enigme",
+    difficulte:"Moyen",
+    recompense:280,
+    question:"J'ai des aiguilles mais je ne pique pas. Qui suis-je ?",
+    reponse:["horloge","montre"]
+  },
+  {
+    id:"serviette",
+    type:"enigme",
+    difficulte:"Difficile",
+    recompense:550,
+    question:"Plus je sèche, plus je deviens mouillée. Qui suis-je ?",
+    reponse:["serviette"]
+  },
+  {
+    id:"banane",
+    type:"enigme",
+    difficulte:"Facile",
+    recompense:130,
+    question:"Quel fruit est jaune et courbé ?",
+    reponse:["banane"]
+  },
+  {
+    id:"futur",
+    type:"enigme",
+    difficulte:"Expert",
+    recompense:800,
+    question:"Je suis toujours devant toi mais tu ne peux jamais me voir. Qui suis-je ?",
+    reponse:["futur","l'avenir","avenir"]
+  },
+  {
+    id:"ballon-rouge",
+    type:"cherche",
+    difficulte:"Facile",
+    recompense:170,
+    question:"Trouve et colorie un ballon rouge dans l'image !",
+    objet:"ballon rouge"
+  },
+  {
+    id:"voiture-bleue",
+    type:"cherche",
+    difficulte:"Moyen",
+    recompense:350,
+    question:"Trouve et colorie une voiture bleue dans l'image !",
+    objet:"voiture bleue"
+  },
+  {
+    id:"papillon",
+    type:"cherche",
+    difficulte:"Difficile",
+    recompense:600,
+    question:"Trouve et colorie un papillon dans l'image !",
+    objet:"papillon"
+  },
+  {
+    id:"dragon-cache",
+    type:"cherche",
+    difficulte:"Expert",
+    recompense:900,
+    question:"Trouve et colorie un petit dragon caché dans l'image !",
+    objet:"dragon"
+  },
+  {
+    id:"guitare",
+    type:"cherche",
+    difficulte:"Moyen",
+    recompense:420,
+    question:"Trouve et colorie une guitare dans l'image !",
+    objet:"guitare"
   }
 ];
 

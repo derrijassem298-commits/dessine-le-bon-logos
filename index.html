@@ -662,18 +662,7 @@ const defisDuJour = [
 }
 
 
-function choisirDefiDuJour(){
-  const jour = new Date().toISOString().slice(0,10);
-  let numero = 0;
-
-  for(let i=0;i<jour.length;i++){
-    numero += jour.charCodeAt(i);
-  }
-
-
-  return defisDuJour[numero % defisDuJour.length];
-}
-    let defiActuel = choisirDefiDuJour();
+let defiActuel = null;
 pools[1].push(
 "Roblox", "Minecraft", "Nintendo", "PlayStation",
   "Chrome", "Firefox", "WhatsApp", "Discord",

@@ -201,7 +201,16 @@ main.game-ended #pageAccueil > :not(#end):not(footer){
 #modeDessin {
   text-align: center;
 }
-</style>
+
+#zoneDessinPrincipale{position:relative}
+#guideLogo{position:absolute;z-index:3;inset:0;width:100%;height:auto;max-height:500px;object-fit:contain;opacity:.28;pointer-events:none;display:none}
+#horlogeMode{font-size:24px;font-weight:bold;color:#5946c7;margin:12px}
+#sceneRecherche{max-width:800px;margin:12px auto;padding:12px;background:#eef3ff;border-radius:14px}
+#sceneRecherche svg{width:100%;height:auto;display:block;touch-action:manipulation}
+#sceneRecherche .cible{cursor:pointer;stroke:#444;stroke-width:2}
+#sceneRecherche .cible.selectionnee{stroke:#ff9800;stroke-width:8;filter:drop-shadow(0 0 5px #ff9800)}
+#couleurRecherche{margin:8px}
+
 </head>
 
 <body>
@@ -322,6 +331,7 @@ main.game-ended #pageAccueil > :not(#end):not(footer){
 </div>
       <div id="zoneDessinPrincipale">
 
+      <img id="guideLogo" alt="Aide visuelle du logo" />
       <canvas id="canvas" width="800" height="500"></canvas>
 
       <div class="tools">
@@ -351,6 +361,7 @@ main.game-ended #pageAccueil > :not(#end):not(footer){
   <section id="modeDessin" class="panel hidden">
   <h2 id="titreMode"></h2>
   <p id="consigneMode"></p>
+  <div id="horlogeMode" aria-live="polite" style="display:none">⏱️ 30:00</div>
     <div id="emplacementMode"></div>
 
   <button id="termineMode" onclick="terminerMode()">
@@ -690,112 +701,235 @@ pools[3].push(
 // DÉFIS QUOTIDIENS
 // ==========================================
 
-function afficherDefi() {
+let essaisRestants = 3;
+let defiTermine = false;
+let dateDuJour = "";
+let objetRechercheSelectionne = false;
+let couleurRecherche = "#ff3b30";
+let minuterieMode = null;
+let secondesRestantes = 0;
+let modeTermine = false;
+
+const iconesRecherche = {
+  "étoile": "⭐", "Pikachu": "⚡", "ballon rouge": "🎈",
+  "voiture bleue": "🚙", "papillon": "🦋", "dragon": "🐉", "guitare": "🎸"
+};
+
+function afficherSceneRecherche() {
+  const objet = defiActuel.objet || "étoile";
+  const icone = iconesRecherche[objet] || "⭐";
+  const autres = ["🌳","🏠","☁️","🌼","🚲","🐶","🌈","🌻","🚂","🍎","🌙","🪁"];
+  const positions = [[70,75],[180,80],[300,75],[430,75],[560,80],[680,75],[120,190],[250,190],[390,190],[520,190],[670,190],[90,300],[230,300],[390,300],[560,300],[700,300]];
+  const elements = positions.map((pos,i) => {
+    const contenu = i === 8 ? icone : autres[i % autres.length];
+    const cible = i === 8 ? 'id="objetCible" class="cible"' : '';
+    return `<g ${cible} transform="translate(${pos[0]} ${pos[1]})"><circle r="34" fill="#ffffff" stroke="#c6d4f5" stroke-width="2"/><text text-anchor="middle" dominant-baseline="central" font-size="42">${contenu}</text></g>`;
+  }).join("");
+  document.getElementById("contenuDefi").innerHTML += `
+    <p>Choisis une couleur, puis touche l'objet demandé dans l'image pour le colorier.</p>
+    <label>Ta couleur <input id="couleurRecherche" type="color" value="#ff3b30"></label>
+    <div id="sceneRecherche"><svg viewBox="0 0 800 380" role="img" aria-label="Image avec plusieurs objets à chercher"><rect width="800" height="380" rx="18" fill="#dff2ff"/><path d="M0 260 Q200 210 400 260 T800 250 V380 H0Z" fill="#a8d89a"/><circle cx="710" cy="55" r="32" fill="#ffd95e"/>${elements}</svg></div>`;
+  objetRechercheSelectionne = false;
+  const cible = document.getElementById("objetCible");
+  cible.addEventListener("click", () => {
+    couleurRecherche = document.getElementById("couleurRecherche").value;
+    cible.classList.add("selectionnee");
+    const cercle = cible.querySelector("circle");
+    cercle.setAttribute("fill", couleurRecherche);
+    cercle.setAttribute("fill-opacity", "0.8");
+    objetRechercheSelectionne = true;
+    document.getElementById("resultatDefi").textContent = "🎨 Objet colorié ! Appuie sur VALIDER MON DÉFI.";
+  });
+}
+
+function arreterMinuterieMode() {
+  if (minuterieMode) clearInterval(minuterieMode);
+  minuterieMode = null;
+}
+
+function lancerMinuterieMode(mode) {
+  arreterMinuterieMode();
+  secondesRestantes = mode === "paysages" ? 30 * 60 : 40 * 60;
+  const affichage = document.getElementById("horlogeMode");
+  affichage.style.display = "block";
+  const actualiser = () => {
+    const minutes = Math.floor(secondesRestantes / 60);
+    const secondes = secondesRestantes % 60;
+    affichage.textContent = `⏱️ ${String(minutes).padStart(2,"0")}:${String(secondes).padStart(2,"0")}`;
+  };
+  actualiser();
+  minuterieMode = setInterval(() => {
+    secondesRestantes--;
+    actualiser();
+    if (secondesRestantes <= 0) {
+      arreterMinuterieMode();
+      affichage.textContent = "⏰ Temps écoulé !";
+      document.getElementById("resultatMode").textContent = "Le temps est terminé. Ton dessin n'a pas été envoyé à l'analyse.";
+      document.getElementById("termineMode").style.display = "none";
+      document.getElementById("zoneDessinPrincipale").style.display = "none";
+      modeTermine = true;
+    }
+  }, 1000);
+}
+
+function domaineLogo(nom) {
+  const domaines = {
+    "YouTube":"youtube.com","Samsung":"samsung.com","LEGO":"lego.com","Burger King":"bk.com","TikTok":"tiktok.com","Snapchat":"snapchat.com","Spotify":"spotify.com","Xbox":"xbox.com","Pepsi":"pepsi.com","Instagram":"instagram.com","X":"x.com","KFC":"kfc.com","ChatGPT":"openai.com","Disney+":"disneyplus.com","Starbucks":"starbucks.com","Roblox":"roblox.com","Minecraft":"minecraft.net","Nintendo":"nintendo.com","PlayStation":"playstation.com","Chrome":"google.com","Firefox":"mozilla.org","WhatsApp":"whatsapp.com","Discord":"discord.com","Twitch":"twitch.tv","LinkedIn":"linkedin.com","Pinterest":"pinterest.com","Telegram":"telegram.org","Airbnb":"airbnb.com","Adobe":"adobe.com","Canon":"canon.com","Ferrari":"ferrari.com","Gmail":"gmail.com","PayPal":"paypal.com","Visa":"visa.com","Tesla":"tesla.com","Porsche":"porsche.com","NASA":"nasa.gov"
+  };
+  return domaines[nom] || "google.com";
+}
+
+function afficherGuideLogo() {
+  const guide = document.getElementById("guideLogo");
+  const nom = rounds[level]?.[index];
+  if (!nom) return;
+  guide.src = `https://www.google.com/s2/favicons?domain=${domaineLogo(nom)}&sz=256`;
+  guide.style.display = "block";
+  guide.alt = `Repère visuel pour ${nom}`;
+}
+
+function masquerGuideLogo() {
+  const guide = document.getElementById("guideLogo");
+  guide.style.display = "none";
+  guide.removeAttribute("src");
+}
+
+
+async function afficherDefi() {
   const description = document.getElementById("descriptionDefi");
   const contenu = document.getElementById("contenuDefi");
   const zoneDessin = document.getElementById("zoneDessinPrincipale");
   const emplacement = document.getElementById("emplacementDessinDefi");
+  const bouton = document.getElementById("validerDefi");
 
-  description.textContent =
-    "⭐ Défi " + defiActuel.difficulte +
-    " — 🪙 " + defiActuel.recompense + " pièces";
+  description.textContent = "⏳ Chargement du défi...";
+  contenu.innerHTML = "";
+  bouton.classList.remove("hidden");
+  document.getElementById("resultatDefi").textContent = "";
 
-  contenu.innerHTML = `
-    <h3>${defiActuel.question}</h3>
-    ${defiActuel.type === "enigme"
-      ? '<input id="reponseDefi" placeholder="Ta réponse...">'
-      : '<p>Dessine ton défi ici ! 🎨</p>'}
-  `;
+  try {
+    const token = localStorage.getItem("tokenJoueur");
+    const reponse = await fetch("/api/defi-du-jour", {
+      headers: token ? { "Authorization": token } : {}
+    });
 
-  if (defiActuel.type === "dessin") {
-    document.getElementById("analyse").style.display = "none";
-    emplacement.appendChild(zoneDessin);
+    if (!reponse.ok) {
+      throw new Error("Le serveur n'a pas réussi à charger le défi.");
+    }
+
+    const donnees = await reponse.json();
+    if (!donnees.defi) throw new Error("Aucun défi reçu.");
+
+    defiActuel = donnees.defi;
+    dateDuJour = donnees.date || new Date().toLocaleDateString("fr-FR");
+    essaisRestants = Number.isInteger(donnees.essaisRestants)
+      ? donnees.essaisRestants
+      : 3;
+    defiTermine = Boolean(donnees.dejaTermine || donnees.perdu);
+
+    if (donnees.dejaTermine) {
+      description.textContent = "🎉 Tu as déjà réussi le défi aujourd'hui !";
+      contenu.innerHTML = "";
+      bouton.classList.add("hidden");
+      document.getElementById("essaisDefi").classList.add("hidden");
+      return;
+    }
+
+    if (donnees.perdu) {
+      perdreDefi();
+      return;
+    }
+
+    description.textContent =
+      "⭐ Défi " + defiActuel.difficulte +
+      " — 🪙 " + defiActuel.recompense + " pièces";
+
+    contenu.innerHTML = "<h3>" + defiActuel.question + "</h3>";
+
+    if (defiActuel.type === "enigme") {
+      contenu.innerHTML +=
+        '<input id="reponseDefi" placeholder="Ta réponse...">';
+    } else if (defiActuel.type === "dessin") {
+      contenu.innerHTML += "<p>Dessine ton défi ici ! 🎨</p>";
+      document.getElementById("analyse").style.display = "none";
+      emplacement.appendChild(zoneDessin);
+      zoneDessin.style.display = "block";
+      clearCanvas();
+    } else if (defiActuel.type === "cherche") {
+      afficherSceneRecherche();
+    }
+
+    afficherEssais();
+  } catch (erreur) {
+    console.error(erreur);
+    description.textContent = "⚠️ " + erreur.message;
+    bouton.classList.add("hidden");
   }
 }
 
-let essaisRestants = 3;
-let defiTermine = false;
-
-const dateDuJour = new Date().toLocaleDateString("fr-FR");
-const defiDejaJoue = localStorage.getItem("defiJoue") === dateDuJour;
-
 async function validerDefi() {
-  if (defiTermine || busy) return;
-
-  // Vérification des énigmes
-  if (defiActuel.type === "enigme") {
-    const reponse = document.getElementById("reponseDefi").value
-      .trim()
-      .toLowerCase();
-
-    if (reponse === defiActuel.reponse) {
-      gagnerDefi();
-    } else {
-      essaisRestants--;
-      afficherEssais();
-
-      if (essaisRestants <= 0) {
-        perdreDefi();
-      } else {
-        document.getElementById("resultatDefi").textContent =
-          "Mauvaise réponse ! Essaie encore ❤️";
-      }
-    }
-    return;
-  }
-
-  // Analyse du dessin avec la même IA CLIP
-  busy = true;
-
+  if (defiTermine || busy || !defiActuel) return;
+  const token = localStorage.getItem("tokenJoueur");
   const bouton = document.getElementById("validerDefi");
   bouton.disabled = true;
-  bouton.textContent = "⏳ L'IA ANALYSE TON DESSIN...";
+  document.getElementById("resultatDefi").textContent = "Vérification...";
 
   try {
-    const image = canvas.toDataURL("image/png");
-
-    const sujet = defiActuel.question.replace(/^Dessine\s*:?\s*/i, "");
-    const target = `a drawing of ${sujet}`;
-
-    const classifier = await window.classifierPromise;
-
-    const predictions = await classifier(image, [
-      target,
-      "a random scribble",
-      "an unrelated doodle",
-      "a blank white canvas",
-      "an abstract drawing"
-    ]);
-
-    const resultat = predictions.find(p => p.label === target);
-    const autres = predictions.filter(p => p.label !== target);
-    const meilleurAutre = Math.max(...autres.map(p => p.score));
-
-    const reussi = resultat &&
-      resultat.score >= 0.50 &&
-      resultat.score >= meilleurAutre + 0.15;
-
-    if (reussi) {
-      gagnerDefi();
-    } else {
-      essaisRestants--;
-      afficherEssais();
-
-      if (essaisRestants <= 0) {
-        perdreDefi();
-      } else {
-        document.getElementById("resultatDefi").textContent =
-          "❌ L'IA ne reconnaît pas encore ton dessin. Réessaie ! ❤️";
-      }
+    if (defiActuel.type === "cherche" && !objetRechercheSelectionne) {
+      document.getElementById("resultatDefi").textContent = "Cherche l'objet et touche-le pour le colorier !";
+      bouton.disabled = false;
+      return;
     }
 
+    let reussi = false;
+    let reponse = "";
+    if (defiActuel.type === "enigme") {
+      reponse = document.getElementById("reponseDefi").value.trim();
+      const reponses = Array.isArray(defiActuel.reponse) ? defiActuel.reponse : [defiActuel.reponse];
+      const normaliserTexte = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
+      reussi = reponses.some(r => normaliserTexte(r) === normaliserTexte(reponse));
+    } else if (defiActuel.type === "cherche") {
+      reussi = objetRechercheSelectionne;
+    } else {
+      busy = true;
+      bouton.textContent = "⏳ L'IA ANALYSE TON DESSIN...";
+      const image = canvas.toDataURL("image/png");
+      const sujet = defiActuel.question.replace(/^Dessine\s*: ?/i, "").replace(/^Dessine\s*/i, "");
+      const target = `a drawing of ${sujet}`;
+      const classifier = await window.classifierPromise;
+      const predictions = await classifier(image, [target,"a random scribble","an unrelated doodle","a blank white canvas","an abstract drawing"]);
+      const resultat = predictions.find(p => p.label === target);
+      const autres = predictions.filter(p => p.label !== target);
+      const meilleurAutre = Math.max(...autres.map(p => p.score));
+      reussi = Boolean(resultat && resultat.score >= 0.45 && resultat.score >= meilleurAutre + 0.10);
+    }
+
+    if (token) {
+      const essai = await fetch("/api/defi-du-jour/essai", { method:"POST", headers:{"Authorization":token} });
+      if (!essai.ok) {
+        const info = await essai.json().catch(() => ({}));
+        throw new Error(info.erreur || "Impossible d'enregistrer l'essai.");
+      }
+      const etat = await essai.json();
+      essaisRestants = etat.essaisRestants;
+      afficherEssais();
+    } else {
+      essaisRestants = Math.max(0, essaisRestants - 1);
+      afficherEssais();
+    }
+
+    if (reussi) {
+      await gagnerDefi(reponse, Boolean(token));
+    } else if (essaisRestants <= 0) {
+      perdreDefi();
+    } else {
+      document.getElementById("resultatDefi").textContent = "Pas encore ! Il te reste une chance, réessaie ❤️";
+    }
   } catch (error) {
     console.error(error);
-    document.getElementById("resultatDefi").textContent =
-      "⚠️ Erreur pendant l'analyse. Réessaie !";
+    document.getElementById("resultatDefi").textContent = "⚠️ " + error.message;
   } finally {
     busy = false;
-
     if (!defiTermine) {
       bouton.disabled = false;
       bouton.textContent = "VALIDER MON DÉFI ⭐";
@@ -822,26 +956,31 @@ function perdreDefi() {
   document.getElementById("ecranPerduDefi").classList.remove("hidden");
 }
 
-function gagnerDefi() {
+async function gagnerDefi(reponse = "", connecte = Boolean(localStorage.getItem("tokenJoueur"))) {
   if (defiTermine) return;
-
+  if (connecte) {
+    const token = localStorage.getItem("tokenJoueur");
+    const validation = await fetch("/api/defi-du-jour/reussite", {
+      method:"POST", headers:{"Content-Type":"application/json","Authorization":token},
+      body:JSON.stringify({ reponse, validationIA: defiActuel.type !== "enigme" })
+    });
+    const donnees = await validation.json().catch(() => ({}));
+    if (!validation.ok) throw new Error(donnees.erreur || "La victoire n'a pas pu être enregistrée.");
+    coins = Number(donnees.pieces) || coins;
+  } else {
+    coins += defiActuel.recompense;
+    localStorage.setItem("defiJoue", dateDuJour);
+  }
   defiTermine = true;
-  localStorage.setItem("defiJoue", dateDuJour);
-  coins += defiActuel.recompense;
-  sauvegarderPieces();
+  if (!connecte) sauvegarderPieces();
   updateScreen();
-
   document.getElementById("descriptionDefi").classList.add("hidden");
   document.getElementById("essaisDefi").classList.add("hidden");
   document.getElementById("contenuDefi").classList.add("hidden");
   document.getElementById("validerDefi").classList.add("hidden");
   document.getElementById("resultatDefi").classList.add("hidden");
   document.getElementById("boutonRetourDefi").classList.add("hidden");
-
-  document.getElementById("messageGagneDefi").textContent =
-    "Tu as gagné " + defiActuel.recompense +
-    " pièces ! Reviens demain et gagne encore et encore !!";
-
+  document.getElementById("messageGagneDefi").textContent = "Tu as gagné " + defiActuel.recompense + " pièces ! Reviens demain !";
   document.getElementById("ecranGagneDefi").classList.remove("hidden");
 }
 
@@ -863,19 +1002,22 @@ function ouvrirCalendrier() {
   afficherCalendrier();
 }
 
-function ouvrirDefis() {
+async function ouvrirDefis() {
   document.getElementById("pageAccueil").classList.add("hidden");
   document.getElementById("defis").classList.remove("hidden");
 
-  if (defiDejaJoue) {
-    document.getElementById("descriptionDefi").textContent =
-      "Tu as déjà joué au défi aujourd'hui ! Reviens demain ❤️";
-    document.getElementById("contenuDefi").classList.add("hidden");
-    document.getElementById("validerDefi").classList.add("hidden");
-    document.getElementById("essaisDefi").classList.add("hidden");
-  } else {
-    afficherDefi();
-  }
+  document.getElementById("ecranPerduDefi").classList.add("hidden");
+  document.getElementById("ecranGagneDefi").classList.add("hidden");
+  document.getElementById("descriptionDefi").classList.remove("hidden");
+  document.getElementById("essaisDefi").classList.remove("hidden");
+  document.getElementById("contenuDefi").classList.remove("hidden");
+  document.getElementById("resultatDefi").classList.remove("hidden");
+  document.getElementById("boutonRetourDefi").classList.remove("hidden");
+  document.getElementById("validerDefi").disabled = false;
+  document.getElementById("validerDefi").textContent = "VALIDER MON DÉFI ⭐";
+
+  defiTermine = false;
+  await afficherDefi();
 }
 
 function fermerDefis() {
@@ -985,26 +1127,41 @@ function fermerBoutique() {
 }
 function acheterObjet(nom) {
   const objet = objetsBoutique.find(o => o.nom === nom);
-
   if (!objet) return;
+  if (coins < objet.prix) { alert("Pas assez de pièces ! 😢"); return; }
 
-  if (coins < objet.prix) {
-    alert("Pas assez de pièces ! 😢");
-    return;
+  if (nom === "⏭️ Sauter un niveau") {
+    coins -= objet.prix;
+    index = 2;
+    nextLogo();
+  } else if (nom === "👀 Voir le logo jusqu'à la fin") {
+    coins -= objet.prix;
+    afficherGuideLogo();
+    alert("👀 Le repère du logo est affiché sur ton tableau ! Il restera visible jusqu'au prochain logo.");
+  } else if (nom === "🖊️ Repasser sur les lignes du logo") {
+    coins -= objet.prix;
+    afficherGuideLogo();
+    document.getElementById("guideLogo").style.opacity = "0.48";
+    alert("🖊️ Le repère est affiché en transparence : repasse sur ses lignes !");
+  } else if (nom === "💡 Indice") {
+    coins -= objet.prix;
+    document.getElementById("message").textContent = "💡 Indice : observe les formes et les couleurs du logo demandé.";
+  } else if (nom === "❤️ Vie bonus") {
+    coins -= objet.prix;
+    lives = Math.min(3, lives + 1);
+  } else if (nom === "🪙 Pack de 1 000 pièces") {
+    coins = coins - objet.prix + 1000;
+  } else if (nom === "🪙 Pack de 2 000 pièces") {
+    coins = coins - objet.prix + 2000;
   }
-
-  coins -= objet.prix;
   sauvegarderPieces();
   updateScreen();
-
-  if (nom === "❤️ Vie bonus") {
-    lives++;
-    updateScreen();
-    alert("❤️ Tu as gagné une vie !");
-  } else {
-    alert("🎉 Achat réussi : " + nom);
+  if (nom === "👀 Voir le logo jusqu'à la fin" || nom === "🖊️ Repasser sur les lignes du logo") {
+    afficherGuideLogo();
+    if (nom === "🖊️ Repasser sur les lignes du logo") {
+      document.getElementById("guideLogo").style.opacity = "0.48";
+    }
   }
-
   ouvrirBoutique();
 }
 
@@ -1035,8 +1192,9 @@ function updateScreen() {
   document.getElementById("coins").textContent =
     "🪙 " + coins + " pièces";
 
-  document.getElementById("target").textContent = rounds[level][index];
+  document.getElementById("target").textContent = rounds[level]?.[index] || "";
   document.getElementById("progress").textContent = `Logo ${index + 1} sur 3`;
+  masquerGuideLogo();
 
   message.textContent = "";
   analyse.disabled = false;
@@ -1404,6 +1562,8 @@ function ajouterEssai(mode) {
 function ouvrirMode(mode) {
   modeActuel = mode;
   if (nombreEssais(mode) >= 12) {
+  arreterMinuterieMode();
+  document.getElementById("horlogeMode").style.display = "none";
   document.getElementById("pageAccueil").classList.add("hidden");
   document.getElementById("modeDessin").classList.remove("hidden");
 
@@ -1462,6 +1622,8 @@ clearCanvas();
   document.getElementById("resultatMode").textContent = "";
 }
 function fermerMode() {
+  arreterMinuterieMode();
+  document.getElementById("horlogeMode").style.display = "none";
   const zone = document.getElementById("zoneDessinPrincipale");
   const repere = document.getElementById("repereDessinPrincipale");
 
@@ -1474,7 +1636,8 @@ function fermerMode() {
  
   
   async function terminerMode() {
-  if (busy) return;
+  if (busy || modeTermine) return;
+  arreterMinuterieMode();
 ajouterEssai(modeActuel);
   busy = true;
 
@@ -1775,17 +1938,7 @@ document.getElementById("profil").classList.remove("hidden");
 };
 </script>
 
-<section id="calendrier" class="panel hidden">
-  <h2>🎁 CALENDRIER MYSTÈRE</h2>
 
-  <p>Ouvre une case chaque jour pour découvrir ton cadeau !</p>
-
-  <div id="moisCalendrier"></div>
-  <div id="casesCalendrier"></div>
-  <p id="messageCalendrier"></p>
-
-  <button onclick="fermerCalendrier()">⬅️ RETOUR AU JEU</button>
-</section>
 
 </body>
 </html>

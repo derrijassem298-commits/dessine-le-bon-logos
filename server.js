@@ -215,8 +215,7 @@ app.post("/api/analyse", async (req, res) => {
 // INSCRIPTION
 app.post("/api/inscription", async (req, res) => {
   try {
-    const { pseudo, motDePasse } = req.body;
-
+    const { pseudo, motDePasse, avatar, couleur } = req.body;
     if (
       typeof pseudo !== "string" ||
       typeof motDePasse !== "string" ||

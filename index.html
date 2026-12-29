@@ -1386,16 +1386,57 @@ newGame();
 function fermerProfil() {
   document.getElementById("fenetreProfil").classList.add("hidden");
 }
-  function changerAvatar(avatar) {
+ async function changerAvatar(avatar) {
   document.getElementById("avatarBouton").textContent = avatar;
   localStorage.setItem("monAvatar", avatar);
+
+  const token = localStorage.getItem("tokenJoueur");
+
+  if (!token) return;
+
+  try {
+    const reponse = await fetch("/api/profil", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({ avatar })
+    });
+
+    if (!reponse.ok) {
+      alert("Impossible d'enregistrer ton avatar 😕");
+    }
+  } catch (erreur) {
+    alert("Erreur de connexion au serveur 😕");
+  }
 }
 
-function changerCouleur(couleur) {
+async function changerCouleur(couleur) {
   document.getElementById("avatarBouton").style.backgroundColor = couleur;
   localStorage.setItem("maCouleur", couleur);
-}
 
+  const token = localStorage.getItem("tokenJoueur");
+
+  if (!token) return;
+
+  try {
+    const reponse = await fetch("/api/profil", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({ couleur })
+    });
+
+    if (!reponse.ok) {
+      alert("Impossible d'enregistrer ta couleur 😕");
+    }
+  } catch (erreur) {
+    alert("Erreur de connexion au serveur 😕");
+  }
+}
 function chargerMonProfil() {
   const avatar = localStorage.getItem("monAvatar") || "🎮";
   const couleur = localStorage.getItem("maCouleur") || "#7C3AED";

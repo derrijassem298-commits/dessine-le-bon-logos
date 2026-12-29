@@ -627,7 +627,7 @@ app.post("/api/sauvegarder", verifierConnexion, async (req, res) => {
 // DÉFI DU JOUR
 app.get("/api/defi-du-jour", async (req, res) => {
   try {
-    const date = obtenirDateDuJour();
+   const date = dateFrance();
     const defi = obtenirDefiDuJour(date);
 
     const { reponse, ...defiPublic } = defi;
@@ -666,8 +666,8 @@ app.get("/api/defi-du-jour", async (req, res) => {
 // COMPTER UN ESSAI
 app.post("/api/defi-du-jour/essai", verifierConnexion, async (req, res) => {
   try {
-    const date = obtenirDateDuJour();
-
+   const date = dateFrance();
+    
     const joueur = await joueurs.findOne({
       pseudo: req.pseudoJoueur
     });
@@ -706,7 +706,7 @@ app.post("/api/defi-du-jour/essai", verifierConnexion, async (req, res) => {
 // RÉUSSITE DU DÉFI
 app.post("/api/defi-du-jour/reussite", verifierConnexion, async (req, res) => {
   try {
-    const date = obtenirDateDuJour();
+   const date = dateFrance();
     const defi = obtenirDefiDuJour(date);
 
     const { reponse, validationId } = req.body;

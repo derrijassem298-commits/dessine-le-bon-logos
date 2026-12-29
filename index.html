@@ -1408,6 +1408,25 @@ function chargerMonProfil() {
 
   newGame();
 };
+  function afficherChoixPersonnalisation(visible) {
+  document.getElementById("avatarsInscription").style.display =
+    visible ? "block" : "none";
+
+  document.getElementById("couleursInscription").style.display =
+    visible ? "block" : "none";
+}
+ window.avatarInscription = "🎮";
+window.couleurInscription = "#7C3AED";
+  
+function choisirAvatarInscription(avatar) {
+  avatarInscription = avatar;
+  document.getElementById("avatarBouton").textContent = avatar;
+}
+
+function choisirCouleurInscription(couleur) {
+  couleurInscription = couleur;
+  document.getElementById("avatarBouton").style.backgroundColor = couleur;
+}
 </script>
 
 <script type="module">
@@ -1425,14 +1444,18 @@ window.classifierPromise.catch(error => {
 window.afficherInscription = function() {
   document.getElementById("formulaireCompte").style.display = "block";
 
+  afficherChoixPersonnalisation(true);
+
   document.getElementById("messageCompte").textContent =
-    "Choisis ton pseudo et ton mot de passe.";
+    "Choisis ton pseudo, ton mot de passe, ton avatar et ta couleur.";
 
   window.modeCompte = "inscription";
 };
 
 window.afficherConnexion = function() {
   document.getElementById("formulaireCompte").style.display = "block";
+
+  afficherChoixPersonnalisation(false);
 
   document.getElementById("messageCompte").textContent =
     "Entre ton pseudo et ton mot de passe.";
@@ -1457,7 +1480,12 @@ window.envoyerCompte = async function() {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pseudo, motDePasse })
+        body: JSON.stringify({
+  pseudo,
+  motDePasse,
+  avatar: window.avatarInscription || "🎮",
+  couleur: window.couleurInscription || "#7C3AED"
+})
       }
     );
 

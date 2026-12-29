@@ -3,7 +3,7 @@ const { MongoClient } = require("mongodb");
 const crypto = require("crypto");
 
 const app = express();
-const port = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3000;
 
 if (!process.env.MONGODB_URI) {
   console.error("La variable MONGODB_URI manque dans Render.");

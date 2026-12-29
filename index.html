@@ -1081,19 +1081,27 @@ function nextLogo() {
 function finish(won) {
   document.getElementById("end").classList.remove("hidden");
 
-  document.getElementById("endTitle").textContent =
+  const titre = document.getElementById("endTitle");
+  const texte = document.getElementById("endText");
+
+  titre.textContent =
     won ? "🎉 FÉLICITATIONS, VOUS AVEZ GAGNÉ !" : "💔 VOUS AVEZ PERDU";
 
-  document.getElementById("endText").textContent =
+  texte.textContent =
     won
       ? "Faites d'autres parties et gagnez plus de pièces !"
-      : "Peut-être que vous y arriverez à la prochaine partie !";
+      : "Peut-être que vous y arriverez à la prochaine partie ! ❤️";
+
+  titre.style.fontSize = "32px";
+  titre.style.textAlign = "center";
+
+  texte.style.fontSize = "14px";
+  texte.style.textAlign = "center";
 
   document.querySelector("main").classList.add("game-ended");
 
   analyse.disabled = true;
 }
-
 analyse.addEventListener("click", analyseDrawing);
 document.getElementById("restart").addEventListener("click", newGame);
 

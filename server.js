@@ -816,8 +816,7 @@ async function demarrerServeur() {
   try {
     await client.connect();
 
-    const db = client.db("dessine_bon_logos");
-    joueurs = db.collection("joueurs");
+   
 
     await joueurs.createIndex({ pseudo: 1 }, { unique: true });
 

@@ -244,8 +244,8 @@ app.post("/api/inscription", async (req, res) => {
       pieces: 0,
       niveau: 1,
       progression: {},
-      avatar: "🎮",
-      couleur: "#7C3AED",
+     avatar: typeof avatar === "string" ? avatar : "🎮",
+couleur: typeof couleur === "string" ? couleur : "#7C3AED",
       defisDuJour: {},
       defisTermines: []
     });

@@ -1433,8 +1433,16 @@ function choisirAvatarInscription(avatar) {
   if (bouton) bouton.style.border = "3px solid gold";
 }
 function choisirCouleurInscription(couleur) {
-  couleurInscription = couleur;
-  document.getElementById("avatarBouton").style.backgroundColor = couleur;
+  window.couleurInscription = couleur;
+
+  document.querySelectorAll("#couleursInscription button").forEach(b => {
+    b.style.outline = "none";
+  });
+
+  const bouton = [...document.querySelectorAll("#couleursInscription button")]
+    .find(b => b.getAttribute("onclick").includes(couleur));
+
+  if (bouton) bouton.style.outline = "3px solid gold";
 }
 </script>
 

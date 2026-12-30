@@ -1403,17 +1403,12 @@ function acheterObjet(nom) {
     nextLogo();
 
   } else if (nom === "👀 Voir le logo jusqu'à la fin") {
-    coins -= objet.prix;
-    afficherGuideLogo();
-    alert("👀 Le repère du logo est affiché sur ton tableau !");
+  coins -= objet.prix;
 
-  } else if (nom === "🖊️ Repasser sur les lignes du logo") {
-    coins -= objet.prix;
-    afficherGuideLogo();
-    document.getElementById("guideLogo").style.opacity = "0.48";
-    alert("🖊️ Le repère est affiché en transparence !");
+} else if (nom === "🖊️ Repasser sur les lignes du logo") {
+  coins -= objet.prix;
 
-  } else if (nom === "💡 Indice") {
+} else if (nom === "💡 Indice") {
     coins -= objet.prix;
     sauvegarderPieces();
     updateScreen();
@@ -1445,16 +1440,13 @@ function acheterObjet(nom) {
   sauvegarderPieces();
   updateScreen();
 
-  if (
-    nom === "👀 Voir le logo jusqu'à la fin" ||
-    nom === "🖊️ Repasser sur les lignes du logo"
-  ) {
-    afficherGuideLogo();
+if (nom === "👀 Voir le logo jusqu'à la fin") {
+  afficherGuideLogo("couleur");
+}
 
-    if (nom === "🖊️ Repasser sur les lignes du logo") {
-      document.getElementById("guideLogo").style.opacity = "0.48";
-    }
-  }
+if (nom === "🖊️ Repasser sur les lignes du logo") {
+  afficherGuideLogo("contours");
+}
 
   ouvrirBoutique();
 }

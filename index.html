@@ -865,11 +865,13 @@ function afficherGuideLogo() {
 
   if (!guide || !nom) return;
 
+  guideLogoActifPour = nom;
+
   guide.src = URL_IMAGES_LOGOS + encodeURIComponent(nomFichierLogo(nom));
   guide.alt = "Logo de " + nom;
   guide.style.display = "block";
- guide.style.opacity = "1";
-  
+  guide.style.opacity = "1";
+
   guide.onerror = function () {
     guide.style.display = "none";
     message.textContent = "Oups ! Image introuvable pour " + nom;

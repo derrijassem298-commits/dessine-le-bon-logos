@@ -1141,46 +1141,159 @@ function fermerBoutique() {
   document.getElementById("boutique").classList.add("hidden");
   document.getElementById("pageAccueil").style.display = "block";
 }
-function acheterObjet(nom) {
-  const objet = objetsBoutique.find(o => o.nom === nom);
+ const objet = objetsBoutique.find(o => o.nom === nom);
   if (!objet) return;
-  if (coins < objet.prix) { alert("Pas assez de pièces ! 😢"); return; }
+
+  if (coins < objet.prix) {
+    alert("Pas assez de pièces ! 😢");
+    return;
+  }
+
+  const logoActuel = rounds[level]?.[index];
+
+  const indices = {
+    "YouTube": "Un rectangle rouge aux coins arrondis contient un triangle blanc qui pointe vers la droite.",
+    "Samsung": "Son nom est écrit en lettres bleues, souvent dans un ovale.",
+    "LEGO": "Des lettres blanches épaisses sont placées dans un carré rouge entouré de jaune.",
+    "Burger King": "Deux formes de pain entourent le nom de la marque.",
+    "TikTok": "Une note de musique semble avoir plusieurs couleurs décalées.",
+    "Snapchat": "Une silhouette blanche de fantôme apparaît sur un fond jaune.",
+    "Spotify": "Un cercle vert contient trois lignes courbes noires.",
+    "Xbox": "Un grand X stylisé apparaît dans un cercle vert.",
+    "Pepsi": "Un cercle contient trois zones rouges, blanches et bleues.",
+    "Instagram": "Un appareil photo simplifié apparaît dans un carré aux couleurs dégradées.",
+    "Copilot": "Son symbole ressemble à un ruban multicolore qui forme une boucle.",
+    "X": "Une seule lettre noire, très simple, forme le symbole.",
+    "YouTube Shorts": "Un symbole de lecture blanc apparaît dans une forme rouge verticale.",
+    "KFC": "Un visage souriant avec des lunettes et une barbe apparaît dans le logo.",
+    "ChatGPT": "Un symbole composé de plusieurs boucles entrelacées forme une sorte de fleur.",
+    "Calculatrice": "Un petit rectangle contient un écran et plusieurs touches.",
+    "Disney+": "Le nom est écrit avec une police fantaisiste et un arc au-dessus.",
+    "Starbucks": "Une sirène blanche apparaît dans un cercle vert.",
+    "Paramètres": "Une roue dentée est utilisée comme symbole.",
+    "Plato": "Le logo est constitué d'une forme simple et colorée autour du nom.",
+    "Dropbox": "Plusieurs losanges bleus forment une boîte ouverte.",
+    "Google Agenda": "Un calendrier carré affiche le chiffre 31.",
+    "Roblox": "Un carré incliné possède un trou carré au milieu.",
+    "Minecraft": "Un bloc de terre avec de l'herbe sur le dessus rappelle un jeu en cubes.",
+    "Nintendo": "Son nom est écrit dans un rectangle arrondi rouge ou noir.",
+    "PlayStation": "Deux lettres superposées forment un symbole ressemblant à P et S.",
+    "Chrome": "Un cercle est divisé en plusieurs zones rouge, jaune et verte avec un centre bleu.",
+    "Firefox": "Un renard orange et violet semble entourer une boule.",
+    "WhatsApp": "Une bulle de discussion verte contient un téléphone blanc.",
+    "Discord": "Une forme violette ressemble à une manette avec deux yeux.",
+    "Twitch": "Un symbole violet ressemble à une bulle carrée avec deux traits.",
+    "LinkedIn": "Les lettres i et n blanches apparaissent dans un carré bleu.",
+    "Pinterest": "Une lettre blanche stylisée apparaît dans un cercle rouge.",
+    "Telegram": "Un avion en papier blanc est placé dans un cercle bleu.",
+    "Airbnb": "Un symbole rouge ressemble à une boucle ou à un cœur stylisé.",
+    "Adobe": "Un grand A rouge est formé de lignes géométriques.",
+    "AliExpress": "Son nom apparaît en orange avec une forme de sourire.",
+    "Android": "Un petit robot vert possède deux antennes.",
+    "Asus": "Le nom est écrit en lettres noires avec un trait stylisé.",
+    "Canon": "Son nom rouge utilise des lettres épaisses et arrondies.",
+    "Carrefour": "Deux formes opposées bleue et rouge encadrent une petite forme blanche.",
+    "Chanel": "Deux lettres C noires sont entrelacées.",
+    "Converse": "Une étoile apparaît souvent à côté de son nom.",
+    "Dell": "Un cercle bleu contient le nom avec une lettre E inclinée.",
+    "eBay": "Quatre lettres colorées sont alignées.",
+    "Ferrari": "Un cheval noir cabré apparaît sur un fond jaune.",
+    "Gmail": "Une enveloppe est dessinée avec les couleurs de Google.",
+    "Huawei": "Plusieurs pétales rouges forment une fleur.",
+    "Lacoste": "Un petit crocodile vert apparaît à côté du nom.",
+    "Mastercard": "Deux cercles rouge et jaune se chevauchent.",
+    "Mercedes-Benz": "Une étoile à trois branches est enfermée dans un cercle.",
+    "Michelin": "Un personnage blanc fait de pneus est représenté.",
+    "NASA": "Une planète bleue est traversée par une trajectoire rouge et entourée d'étoiles.",
+    "PayPal": "Deux lettres P bleues se superposent.",
+    "Renault": "Un losange jaune ou noir forme le symbole principal.",
+    "Shell": "Un coquillage jaune avec des contours rouges est représenté.",
+    "Visa": "Son nom bleu est accompagné d'une petite touche jaune.",
+    "Aston Martin": "Des ailes déployées encadrent le nom de la marque.",
+    "Balenciaga": "Le nom est écrit en grandes lettres noires très simples.",
+    "Bentley": "Un B apparaît au milieu de deux ailes.",
+    "Bugatti": "Deux lettres B entrelacées sont entourées d'un ovale rouge.",
+    "Cadillac": "Un blason coloré est entouré d'une couronne.",
+    "Cartier": "Le nom est écrit en lettres élégantes et fines.",
+    "Citroën": "Deux chevrons pointant vers le haut sont superposés.",
+    "Ducati": "Un bouclier rouge contient le nom en lettres blanches.",
+    "Givenchy": "Quatre G forment un symbole géométrique.",
+    "Lamborghini": "Un taureau apparaît dans un bouclier.",
+    "Louis Vuitton": "Les lettres L et V sont entrelacées.",
+    "Maserati": "Un trident est placé au-dessus ou à côté du nom.",
+    "McLaren": "Le nom est accompagné d'une petite forme orange en mouvement.",
+    "Mitsubishi": "Trois losanges rouges se rejoignent au centre.",
+    "Motorola": "Un M stylisé apparaît dans un cercle.",
+    "Porsche": "Un blason contient un cheval et plusieurs bandes colorées.",
+    "Rolls-Royce": "Deux R sont entrelacés dans un symbole élégant.",
+    "Saint Laurent": "Les lettres Y, S et L sont combinées.",
+    "Škoda": "Une flèche ailée verte apparaît dans un cercle.",
+    "Subaru": "Plusieurs étoiles blanches sont regroupées dans un ovale bleu.",
+    "Tesla": "Un T rouge stylisé forme le symbole principal.",
+    "Tiffany & Co.": "Le nom est écrit en lettres élégantes sur un fond bleu turquoise."
+  };
 
   if (nom === "⏭️ Sauter un niveau") {
     coins -= objet.prix;
     index = 2;
     nextLogo();
+
   } else if (nom === "👀 Voir le logo jusqu'à la fin") {
     coins -= objet.prix;
     afficherGuideLogo();
-    alert("👀 Le repère du logo est affiché sur ton tableau ! Il restera visible jusqu'au prochain logo.");
+    alert("👀 Le repère du logo est affiché sur ton tableau !");
+
   } else if (nom === "🖊️ Repasser sur les lignes du logo") {
     coins -= objet.prix;
     afficherGuideLogo();
     document.getElementById("guideLogo").style.opacity = "0.48";
-    alert("🖊️ Le repère est affiché en transparence : repasse sur ses lignes !");
+    alert("🖊️ Le repère est affiché en transparence !");
+
   } else if (nom === "💡 Indice") {
     coins -= objet.prix;
-    document.getElementById("message").textContent = "💡 Indice : observe les formes et les couleurs du logo demandé.";
+    sauvegarderPieces();
+    updateScreen();
+
+    const indice = indices[logoActuel] ||
+      "Observe bien les formes, les couleurs et les détails du logo.";
+
+    document.getElementById("message").textContent =
+      "💡 Indice : " + indice;
+
+    ouvrirBoutique();
+    return;
+
   } else if (nom === "❤️ Vie bonus") {
+    if (lives >= 3) {
+      alert("Tu as déjà tes 3 vies ! ❤️");
+      return;
+    }
     coins -= objet.prix;
-    lives = Math.min(3, lives + 1);
+    lives++;
+
   } else if (nom === "🪙 Pack de 1 000 pièces") {
     coins = coins - objet.prix + 1000;
+
   } else if (nom === "🪙 Pack de 2 000 pièces") {
     coins = coins - objet.prix + 2000;
   }
+
   sauvegarderPieces();
   updateScreen();
-  if (nom === "👀 Voir le logo jusqu'à la fin" || nom === "🖊️ Repasser sur les lignes du logo") {
+
+  if (
+    nom === "👀 Voir le logo jusqu'à la fin" ||
+    nom === "🖊️ Repasser sur les lignes du logo"
+  ) {
     afficherGuideLogo();
+
     if (nom === "🖊️ Repasser sur les lignes du logo") {
       document.getElementById("guideLogo").style.opacity = "0.48";
     }
   }
+
   ouvrirBoutique();
 }
-
 // ==========================================
 // JEU PRINCIPAL
 // ==========================================

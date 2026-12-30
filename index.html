@@ -906,36 +906,60 @@ function nomFichierLogo(nom) {
 
 function afficherGuideLogo(mode = "couleur") {
   const guide = document.getElementById("guideLogo");
-  if (!guide) return;
+  const nom = rounds[level]?.[index];
 
-  if (mode !== "couleur" && mode !== "contours") {
-    guide.style.display = "none";
+  if (!guide || !nom) return;
+
+  guideLogoActifPour = nom;
+  guide.alt = "Logo de " + nom;
+
+  const url = URL_IMAGES_LOGOS + encodeURIComponent(nomFichierLogo(nom));
+
+  if (mode === "couleur") {
+    guide.style.gridColumn = "2";
+    guide.style.gridRow = "1";
+    guide.style.position = "relative";
+    guide.style.width = "100%";
+    guide.style.height = "220px";
+    guide.style.opacity = "1";
+    guide.style.filter = "none";
+    guide.style.display = "block";
+    guide.src = url;
     return;
   }
 
-  const nom = rounds[level]?.[index];
-  if (!nom) return;
-
-  guideLogoActifPour = nom;
-
-  guide.src = URL_IMAGES_LOGOS + encodeURIComponent(nomFichierLogo(nom));
-  guide.alt = "Logo de " + nom;
-  guide.style.display = "block";
-
   if (mode === "contours") {
-    guide.style.opacity = "0.35";
-    guide.style.filter = "grayscale(1) contrast(2)";
-  } else {
-    guide.style.opacity = "1";
-    guide.style.filter = "none";
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+
+    image.onload = function () {
+      try {
+        const imageContours = creerContours(image);
+
+        guide.style.gridColumn = "1";
+        guide.style.gridRow = "1";
+        guide.style.position = "relative";
+        guide.style.width = "100%";
+        guide.style.height = "100%";
+        guide.style.objectFit = "contain";
+        guide.style.opacity = "0.65";
+        guide.style.filter = "none";
+        guide.style.zIndex = "3";
+        guide.style.display = "block";
+        guide.src = imageContours;
+      } catch (erreur) {
+        console.error(erreur);
+        message.textContent = "Impossible de créer les contours de ce logo.";
+      }
+    };
+
+    image.onerror = function () {
+      message.textContent = "Oups ! Image introuvable pour " + nom;
+    };
+
+    image.src = url;
   }
-
-  guide.onerror = function () {
-    guide.style.display = "none";
-    message.textContent = "Oups ! Image introuvable pour " + nom;
-  };
 }
-
 function masquerGuideLogo() {
   const guide = document.getElementById("guideLogo");
 

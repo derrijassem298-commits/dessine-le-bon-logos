@@ -1835,6 +1835,10 @@ function ajouterEssai(mode) {
 
 function ouvrirMode(mode) {
   modeActuel = mode;
+  
+  masquerGuideLogo();
+guideLogoActifPour = null;
+  
   if (nombreEssais(mode) >= 12) {
   arreterMinuterieMode();
   document.getElementById("horlogeMode").style.display = "none";

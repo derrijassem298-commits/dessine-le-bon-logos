@@ -361,7 +361,13 @@ main.game-ended #pageAccueil > :not(#end):not(footer){
   <section id="modeDessin" class="panel hidden">
   <h2 id="titreMode"></h2>
   <p id="consigneMode"></p>
-  <div id="horlogeMode" aria-live="polite" style="display:none">⏱️ 30:00</div>
+ <div id="horlogeMode" aria-live="polite" style="display:none">⏱️ 30:00</div>
+
+<button id="boutonLancerMinuterie"
+        onclick="lancerMinuterieMode(modeActuel)"
+        style="display:none;margin:10px auto;">
+  ▶️ LANCER LE CHRONOMÈTRE
+</button>
     <div id="emplacementMode"></div>
 
   <button id="termineMode" onclick="terminerMode()">
@@ -748,25 +754,43 @@ function arreterMinuterieMode() {
 }
 
 function lancerMinuterieMode(mode) {
-  arreterMinuterieMode();
+  if (minuterieMode || modeTermine) return;
+
   secondesRestantes = mode === "paysages" ? 30 * 60 : 40 * 60;
+
   const affichage = document.getElementById("horlogeMode");
+  const bouton = document.getElementById("boutonLancerMinuterie");
+
+  bouton.disabled = true;
+  bouton.textContent = "⏳ CHRONOMÈTRE EN COURS";
+
   affichage.style.display = "block";
+
   const actualiser = () => {
     const minutes = Math.floor(secondesRestantes / 60);
     const secondes = secondesRestantes % 60;
-    affichage.textContent = `⏱️ ${String(minutes).padStart(2,"0")}:${String(secondes).padStart(2,"0")}`;
+
+    affichage.textContent =
+      `⏱️ ${String(minutes).padStart(2,"0")}:${String(secondes).padStart(2,"0")}`;
   };
+
   actualiser();
+
   minuterieMode = setInterval(() => {
     secondesRestantes--;
     actualiser();
+
     if (secondesRestantes <= 0) {
       arreterMinuterieMode();
+
       affichage.textContent = "⏰ Temps écoulé !";
-      document.getElementById("resultatMode").textContent = "Le temps est terminé. Ton dessin n'a pas été envoyé à l'analyse.";
+
+      document.getElementById("resultatMode").textContent =
+        "Le temps est terminé ! Ton dessin n'a pas été envoyé à l'analyse.";
+
       document.getElementById("termineMode").style.display = "none";
       document.getElementById("zoneDessinPrincipale").style.display = "none";
+
       modeTermine = true;
     }
   }, 1000);
@@ -1619,7 +1643,22 @@ document.getElementById("retourMode").style.display = "block";
 document.getElementById("analyse").style.display = "none";
 
 clearCanvas();
-  document.getElementById("resultatMode").textContent = "";
+
+modeTermine = false;
+
+const horloge = document.getElementById("horlogeMode");
+const boutonChrono = document.getElementById("boutonLancerMinuterie");
+
+secondesRestantes = mode === "paysages" ? 30 * 60 : 40 * 60;
+
+horloge.textContent = mode === "paysages" ? "⏱️ 30:00" : "⏱️ 40:00";
+horloge.style.display = "block";
+
+boutonChrono.style.display = "block";
+boutonChrono.disabled = false;
+boutonChrono.textContent = "▶️ LANCER LE CHRONOMÈTRE";
+
+document.getElementById("resultatMode").textContent = "";
 }
 function fermerMode() {
   arreterMinuterieMode();

@@ -795,17 +795,65 @@ function domaineLogo(nom) {
   return domaines[nom] || "google.com";
 }
 
+const URL_IMAGES_LOGOS = "https://raw.githubusercontent.com/derrijassem298-commits/dessine-le-bon-logos/main/";
+
+function nomFichierLogo(nom) {
+  const fichiers = {
+    "YouTube": "youtube.png",
+    "YouTube Music": "YouTube_Music.png",
+    "YouTube Shorts": "youtube-shorts.png",
+    "Google Drive": "Google_Drive.png",
+    "Google Maps": "Google_Maps.png",
+    "Google Photos": "Google_Photos.png",
+    "Google Agenda": "google-agenda.png",
+    "Epic Games": "Epic_Games.png",
+    "Nintendo Switch": "Nintendo_Switch.png",
+    "Uber Eats": "Uber_Eats.png",
+    "Disney+": "disney-plus.png",
+    "ChatGPT": "chatgpt.png",
+    "Burger King": "burger-king.png",
+    "X": "x.png",
+    "Xbox": "xbox.png",
+    "TikTok": "tiktok.png",
+    "Instagram": "instagram.png",
+    "Snapchat": "snapchat.png",
+    "Spotify": "spotify.png",
+    "Samsung": "samsung.png",
+    "Pepsi": "pepsi.png",
+    "Starbucks": "starbucks.png",
+    "LEGO": "lego.png",
+    "KFC": "kfc.png",
+    "Dropbox": "dropbox.png"
+  };
+
+  if (fichiers[nom]) return fichiers[nom];
+
+  // Pour les autres logos, on essaie le nom avec des underscores.
+  return nom.replaceAll(" ", "_") + ".png";
+}
+
 function afficherGuideLogo() {
   const guide = document.getElementById("guideLogo");
   const nom = rounds[level]?.[index];
-  if (!nom) return;
-  guide.src = `https://www.google.com/s2/favicons?domain=${domaineLogo(nom)}&sz=256`;
+
+  if (!guide || !nom) return;
+
+  guide.src = URL_IMAGES_LOGOS + encodeURIComponent(nomFichierLogo(nom));
+  guide.alt = "Logo de " + nom;
   guide.style.display = "block";
-  guide.alt = `Repère visuel pour ${nom}`;
+  guide.style.opacity = "0.28";
+
+  guide.onerror = function () {
+    guide.style.display = "none";
+    message.textContent = "Oups ! Image introuvable pour " + nom;
+  };
 }
 
 function masquerGuideLogo() {
   const guide = document.getElementById("guideLogo");
+
+  if (!guide) return;
+
   guide.style.display = "none";
   guide.removeAttribute("src");
 }

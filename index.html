@@ -202,34 +202,39 @@ main.game-ended #pageAccueil > :not(#end):not(footer){
   text-align: center;
 }
 
-#zoneDessinPrincipale{
-  display:grid;
-  grid-template-columns:minmax(0, 1fr) 220px;
-  gap:15px;
-  align-items:start;
-  position:relative;
+#zoneDessinPrincipale {
+  display: grid;
+  grid-template-columns: minmax(0, 800px) 220px;
+  gap: 15px;
+  align-items: start;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
 }
 
-#guideLogo{
-  grid-column:2;
-  grid-row:1;
-  width:100%;
-  height:220px;
-  object-fit:contain;
-  opacity:1;
-  pointer-events:none;
-  display:none;
+#guideLogo {
+  grid-column: 2;
+  grid-row: 1;
+  width: 220px;
+  height: 220px;
+  object-fit: contain;
+  opacity: 1;
+  pointer-events: none;
+  display: none;
 }
 
-#zoneDessinPrincipale canvas{
-  grid-column:1;
-  grid-row:1;
-  width:100%;
-  height:auto;
+#zoneDessinPrincipale canvas {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  max-width: 800px;
+  height: auto;
+  aspect-ratio: 8 / 5;
 }
 
-#zoneDessinPrincipale .tools{
-  grid-column:1 / -1;
+#zoneDessinPrincipale .tools {
+  grid-column: 1 / -1;
 }
 
 #horlogeMode{font-size:24px;font-weight:bold;color:#5946c7;margin:12px}

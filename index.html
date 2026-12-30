@@ -859,7 +859,7 @@ function nomFichierLogo(nom) {
   return nom.replaceAll(" ", "_") + ".png";
 }
 
-function afficherGuideLogo() {
+function afficherGuideLogo(mode = "couleur") {
   const guide = document.getElementById("guideLogo");
   const nom = rounds[level]?.[index];
 
@@ -870,7 +870,11 @@ function afficherGuideLogo() {
   guide.src = URL_IMAGES_LOGOS + encodeURIComponent(nomFichierLogo(nom));
   guide.alt = "Logo de " + nom;
   guide.style.display = "block";
-  guide.style.opacity = "1";
+  guide.style.opacity = mode === "contours" ? "0.5" : "1";
+
+  guide.style.filter = mode === "contours"
+    ? "grayscale(1) contrast(2)"
+    : "none";
 
   guide.onerror = function () {
     guide.style.display = "none";

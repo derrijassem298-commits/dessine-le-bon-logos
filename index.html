@@ -780,19 +780,11 @@ function lancerMinuterieMode(mode) {
     secondesRestantes--;
     actualiser();
 
-    if (secondesRestantes <= 0) {
-      arreterMinuterieMode();
-
-      affichage.textContent = "⏰ Temps écoulé !";
-
-      document.getElementById("resultatMode").textContent =
-        "Le temps est terminé ! Ton dessin n'a pas été envoyé à l'analyse.";
-
-      document.getElementById("termineMode").style.display = "none";
-      document.getElementById("zoneDessinPrincipale").style.display = "none";
-
-      modeTermine = true;
-    }
+   if (secondesRestantes <= 0) {
+  arreterMinuterieMode();
+  affichage.textContent = "⏰ Temps écoulé !";
+  terminerMode();
+}
   }, 1000);
 }
 

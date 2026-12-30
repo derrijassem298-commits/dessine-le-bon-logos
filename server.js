@@ -578,19 +578,35 @@ app.get("/api/profil", verifierConnexion, async (req, res) => {
 
 app.post("/api/profil", verifierConnexion, async (req, res) => {
   try {
-    const { avatar, couleur } = req.body;
+    const { avatar, couleur } = req.body || {};
+    const modifications = {};
 
-    if (
-      !avatarsAutorises.includes(avatar) ||
-      !couleursAutorisees.includes(couleur)
-    ) {
-      return res.status(400).json({ erreur: "Avatar ou couleur invalide." });
+    if (avatar !== undefined) {
+      if (!avatarsAutorises.includes(avatar)) {
+        return res.status(400).json({ erreur: "Avatar invalide." });
+      }
+      modifications.avatar = avatar;
     }
 
-    await joueurs.updateOne(
+    if (couleur !== undefined) {
+      if (!couleursAutorisees.includes(couleur)) {
+        return res.status(400).json({ erreur: "Couleur invalide." });
+      }
+      modifications.couleur = couleur;
+    }
+
+    if (Object.keys(modifications).length === 0) {
+      return res.status(400).json({ erreur: "Aucune modification." });
+    }
+
+    const resultat = await joueurs.updateOne(
       { pseudo: req.pseudoJoueur },
-      { $set: { avatar, couleur } }
+      { $set: modifications }
     );
+
+    if (resultat.matchedCount === 0) {
+      return res.status(404).json({ erreur: "Joueur introuvable." });
+    }
 
     res.json({ success: true });
 
@@ -599,7 +615,6 @@ app.post("/api/profil", verifierConnexion, async (req, res) => {
     res.status(500).json({ erreur: "Erreur pendant la modification du profil." });
   }
 });
-
 
 // SAUVEGARDE DES PIÈCES
 app.post("/api/sauvegarder", verifierConnexion, async (req, res) => {

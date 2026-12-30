@@ -1308,12 +1308,23 @@ function ouvrirBoutique() {
   boutique.classList.remove("hidden");
   boutique.style.display = "block";
 
-  document.getElementById("objets").innerHTML =
-    objetsBoutique.map(objet => `
-      <p>${objet.nom} — 🪙 ${objet.prix} pièces
-      <button onclick="acheterObjet('${objet.nom}')">ACHETER</button>
-      </p>
-    `).join("");
+  const zoneObjets = document.getElementById("objets");
+  zoneObjets.innerHTML = "";
+
+  objetsBoutique.forEach(objet => {
+    const ligne = document.createElement("p");
+    ligne.textContent = `${objet.nom} — 🪙 ${objet.prix} pièces `;
+
+    const bouton = document.createElement("button");
+    bouton.textContent = "ACHETER";
+
+    bouton.addEventListener("click", function() {
+      acheterObjet(objet.nom);
+    });
+
+    ligne.appendChild(bouton);
+    zoneObjets.appendChild(ligne);
+  });
 }
 
 function fermerBoutique() {

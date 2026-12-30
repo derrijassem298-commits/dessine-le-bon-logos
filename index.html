@@ -960,17 +960,22 @@ function afficherGuideLogo(mode = "couleur") {
       try {
         const imageContours = creerContours(image);
 
-        guide.style.gridColumn = "1";
-        guide.style.gridRow = "1";
-        guide.style.position = "relative";
-        guide.style.width = "100%";
-        guide.style.height = "100%";
-        guide.style.objectFit = "contain";
-        guide.style.opacity = "0.65";
-        guide.style.filter = "none";
-        guide.style.zIndex = "3";
-        guide.style.display = "block";
-        guide.src = imageContours;
+       guide.style.setProperty("position", "absolute", "important");
+guide.style.setProperty("top", "0", "important");
+guide.style.setProperty("left", "0", "important");
+guide.style.setProperty("right", "auto", "important");
+guide.style.setProperty("width", "100%", "important");
+guide.style.setProperty("height", "auto", "important");
+guide.style.setProperty("max-width", "800px", "important");
+guide.style.setProperty("aspect-ratio", "8 / 5", "important");
+guide.style.setProperty("object-fit", "contain", "important");
+guide.style.setProperty("opacity", "0.65", "important");
+guide.style.setProperty("border", "0", "important");
+guide.style.setProperty("padding", "0", "important");
+guide.style.setProperty("background", "transparent", "important");
+guide.style.zIndex = "5";
+guide.style.display = "block";
+guide.src = imageContours;
       } catch (erreur) {
         console.error(erreur);
         message.textContent = "Impossible de créer les contours de ce logo.";

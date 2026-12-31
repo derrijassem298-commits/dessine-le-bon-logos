@@ -348,8 +348,60 @@ const defis = [
 ];
 
 function obtenirDefiDuJour(date) {
-  const nombre = Number(date.replaceAll("-", ""));
-  return defis[nombre % defis.length];
+  const dateDepart = "2026-12-31";
+  const debut = new Date(dateDepart + "T00:00:00Z");
+  const cible = new Date(date + "T00:00:00Z");
+
+  const types = [...new Set(defis.map(d => d.type))];
+
+  function hasard(texte) {
+    let h = 2166136261;
+    for (let i = 0; i < texte.length; i++) {
+      h ^= texte.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function choisirDefi(type, jour) {
+    const disponibles = defis.filter(d => d.type === type);
+    return disponibles[hasard(jour + type) % disponibles.length];
+  }
+
+  // Aujourd'hui : défi Cherche et trouve.
+  let typePrecedent = "cherche";
+
+  if (date === dateDepart) {
+    return choisirDefi("cherche", date);
+  }
+
+  const jours = Math.round(
+    (cible.getTime() - debut.getTime()) / 86400000
+  );
+
+  // Pour les dates avant le début du nouveau calendrier.
+  if (jours < 0) {
+    const nombre = Number(date.replaceAll("-", ""));
+    return defis[nombre % defis.length];
+  }
+
+  // Mélange déterministe des jours suivants.
+  let defiChoisi = null;
+
+  for (let i = 1; i <= jours; i++) {
+    const jour = new Date(debut.getTime() + i * 86400000)
+      .toISOString()
+      .slice(0, 10);
+
+    const typesPossibles = types.filter(t => t !== typePrecedent);
+    const typeChoisi =
+      typesPossibles[hasard(jour) % typesPossibles.length];
+
+    defiChoisi = choisirDefi(typeChoisi, jour);
+    typePrecedent = typeChoisi;
+  }
+
+  return defiChoisi;
 }
 
 function normaliser(texte) {

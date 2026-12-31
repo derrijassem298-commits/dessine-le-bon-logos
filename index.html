@@ -1891,6 +1891,7 @@ function ajouterEssai(mode) {
 
 function ouvrirMode(mode) {
   modeActuel = mode;
+  afficherEssaisRestants(mode);
   
   masquerGuideLogo();
 guideLogoActifPour = null;
@@ -1988,6 +1989,7 @@ function fermerMode() {
   if (busy || modeTermine) return;
   arreterMinuterieMode();
 ajouterEssai(modeActuel);
+    afficherEssaisRestants(modeActuel);
   busy = true;
 
   const bouton = document.getElementById("termineMode");

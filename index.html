@@ -1878,6 +1878,16 @@ const paysages = [
 
   return donnees.nombre;
 }
+  function afficherEssaisRestants(mode) {
+  const restants = Math.max(0, 12 - nombreEssais(mode));
+  const affichage = document.getElementById("essaisRestants");
+
+  if (affichage) {
+    affichage.style.display = "block";
+    affichage.textContent =
+      "Il vous reste " + restants + " essais";
+  }
+}
 
 function ajouterEssai(mode) {
   const aujourdHui = new Date().toLocaleDateString("fr-CA");

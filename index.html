@@ -758,30 +758,44 @@ const iconesRecherche = {
 };
 
 function afficherSceneRecherche() {
-  const objet = defiActuel.objet || "étoile";
-  const icone = iconesRecherche[objet] || "⭐";
-  const autres = ["🌳","🏠","☁️","🌼","🚲","🐶","🌈","🌻","🚂","🍎","🌙","🪁"];
-  const positions = [[70,75],[180,80],[300,75],[430,75],[560,80],[680,75],[120,190],[250,190],[390,190],[520,190],[670,190],[90,300],[230,300],[390,300],[560,300],[700,300]];
-  const elements = positions.map((pos,i) => {
-    const contenu = i === 8 ? icone : autres[i % autres.length];
-    const cible = i === 8 ? 'id="objetCible" class="cible"' : '';
-    return `<g ${cible} transform="translate(${pos[0]} ${pos[1]})"><circle r="34" fill="#ffffff" stroke="#c6d4f5" stroke-width="2"/><text text-anchor="middle" dominant-baseline="central" font-size="42">${contenu}</text></g>`;
-  }).join("");
-  document.getElementById("contenuDefi").innerHTML += `
-    <p>Choisis une couleur, puis touche l'objet demandé dans l'image pour le colorier.</p>
-    <label>Ta couleur <input id="couleurRecherche" type="color" value="#ff3b30"></label>
-    <div id="sceneRecherche"><svg viewBox="0 0 800 380" role="img" aria-label="Image avec plusieurs objets à chercher"><rect width="800" height="380" rx="18" fill="#dff2ff"/><path d="M0 260 Q200 210 400 260 T800 250 V380 H0Z" fill="#a8d89a"/><circle cx="710" cy="55" r="32" fill="#ffd95e"/>${elements}</svg></div>`;
+  const images = {
+    "moto": "facile_1.png",
+    "Switch": "facile_2.png",
+    "botte": "facile_3.png",
+    "pot de peinture bleu": "moyen_1V2.png",
+    "téléphone": "moyen_2V2.png",
+    "raquette": "moyen_3V2.png",
+    "ballon de foot": "moyen_4V2.png",
+    "clé": "difficile_1.png",
+    "brosse à dents": "difficile_2.png",
+    "billes": "difficile_3.png",
+    "coupe": "difficile_4.png",
+    "poissons bleus": "expert_1.png",
+    "billes transparentes": "expert_2.png"
+  };
+
+  const objet = defiActuel.objet || "";
+  const fichier = images[objet];
+
+  if (!fichier) {
+    document.getElementById("contenuDefi").innerHTML +=
+      "<p>Image introuvable pour cet objet : " + objet + "</p>";
+    return;
+  }
+
   objetRechercheSelectionne = false;
-  const cible = document.getElementById("objetCible");
-  cible.addEventListener("click", () => {
-    couleurRecherche = document.getElementById("couleurRecherche").value;
-    cible.classList.add("selectionnee");
-    const cercle = cible.querySelector("circle");
-    cercle.setAttribute("fill", couleurRecherche);
-    cercle.setAttribute("fill-opacity", "0.8");
-    objetRechercheSelectionne = true;
-    document.getElementById("resultatDefi").textContent = "🎨 Objet colorié ! Appuie sur VALIDER MON DÉFI.";
-  });
+
+  document.getElementById("contenuDefi").innerHTML += `
+    <p>Retrouve cet objet : <strong>${objet}</strong></p>
+    <div id="sceneRecherche">
+      <img
+        id="imageRecherche"
+        src="${fichier}"
+        alt="Image du défi cherche et trouve"
+      >
+    </div>
+    <p>Quand tu as trouvé l'objet, tu pourras le colorier avec les outils du jeu.</p>
+  `;
 }
 
 function arreterMinuterieMode() {

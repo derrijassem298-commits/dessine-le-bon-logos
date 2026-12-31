@@ -1583,8 +1583,12 @@ if (guideLogoActifPour !== nomActuel) {
 }
 
 function clearCanvas() {
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (defiActuel && defiActuel.type === "cherche") {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  } else {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
 }
 
 function getPosition(event) {

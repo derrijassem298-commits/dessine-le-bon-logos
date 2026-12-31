@@ -438,11 +438,11 @@ app.post("/api/analyse-defi", verifierConnexion, async (req, res) => {
     const defi = obtenirDefiDuJour(date);
     const { image } = req.body || {};
 
-    if (defi.type !== "dessin") {
-      return res.status(400).json({
-        erreur: "Ce défi ne se vérifie pas avec un dessin classique."
-      });
-    }
+   if (defi.type !== "dessin" && defi.type !== "cherche") {
+  return res.status(400).json({
+    erreur: "Ce défi ne se vérifie pas avec une image."
+  });
+}
 
     if (!imageValide(image)) {
       return res.status(400).json({ erreur: "Image invalide." });

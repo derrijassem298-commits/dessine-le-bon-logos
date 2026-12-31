@@ -271,6 +271,25 @@ main.game-ended #pageAccueil > :not(#end):not(footer){
 #sceneRecherche .cible{cursor:pointer;stroke:#444;stroke-width:2}
 #sceneRecherche .cible.selectionnee{stroke:#ff9800;stroke-width:8;filter:drop-shadow(0 0 5px #ff9800)}
 #couleurRecherche{margin:8px}
+  /* Agrandir le tableau uniquement dans les défis */
+#defis.panel {
+  width: 96%;
+  max-width: 1300px;
+  box-sizing: border-box;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#defis #zoneDessinPrincipale {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+#defis #imageRecherche,
+#defis #canvas {
+  max-width: 1200px;
+}
 </style>
 </head>
 

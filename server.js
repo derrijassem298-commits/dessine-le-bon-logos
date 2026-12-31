@@ -140,20 +140,20 @@ const defis = [
     question: "Dessine un château fantastique avec un paysage détaillé !"
   },
   {
-    id: "etoile",
+    id: "moto",
     type: "cherche",
     difficulte: "Facile",
-    recompense: 150,
-    question: "Trouve et colorie une étoile dans l'image !",
-    objet: "étoile"
+    recompense: 70,
+    question: "Trouve et colorie la moto !",
+    objet: "moto"
   },
   {
-    id: "pikachu",
+    id: "switch",
     type: "cherche",
-    difficulte: "Moyen",
-    recompense: 400,
-    question: "Trouve et colorie Pikachu dans l'image !",
-    objet: "Pikachu"
+    difficulte: "Facile",
+    recompense: 70,
+    question: "Trouve et colorie la Switch !",
+    objet: "Switch"
   },
   {
     id: "goku",
@@ -265,46 +265,86 @@ const defis = [
     question: "Je suis toujours devant toi mais tu ne peux jamais me voir. Qui suis-je ?",
     reponse: ["futur", "l'avenir", "avenir"]
   },
-  {
-    id: "ballon-rouge",
+ {
+    id: "botte",
     type: "cherche",
     difficulte: "Facile",
-    recompense: 170,
-    question: "Trouve et colorie un ballon rouge dans l'image !",
-    objet: "ballon rouge"
+    recompense: 70,
+    question: "Trouve et colorie la botte !",
+    objet: "botte"
   },
-  {
-    id: "voiture-bleue",
+ {
+    id: "pot-peinture",
     type: "cherche",
     difficulte: "Moyen",
-    recompense: 350,
-    question: "Trouve et colorie une voiture bleue dans l'image !",
-    objet: "voiture bleue"
+    recompense: 150,
+    question: "Trouve et colorie le pot de peinture bleu !",
+    objet: "pot de peinture bleu"
   },
   {
-    id: "papillon",
+    id: "telephone",
+    type: "cherche",
+    difficulte: "Moyen",
+    recompense: 270,
+    question: "Trouve et colorie le téléphone !",
+    objet: "téléphone"
+  },
+  {
+    id: "ballon-foot",
+    type: "cherche",
+    difficulte: "Moyen",
+    recompense: 400,
+    question: "Trouve et colorie le ballon de foot !",
+    objet: "ballon de foot"
+  },
+ {
+    id: "cle",
     type: "cherche",
     difficulte: "Difficile",
-    recompense: 600,
-    question: "Trouve et colorie un papillon dans l'image !",
-    objet: "papillon"
+    recompense: 780,
+    question: "Trouve et colorie la clé !",
+    objet: "clé"
+  },
+   {
+    id: "brosse-dents",
+    type: "cherche",
+    difficulte: "Difficile",
+    recompense: 790,
+    question: "Trouve et colorie la brosse à dents !",
+    objet: "brosse à dents"
+  },
+   {
+    id: "billes",
+    type: "cherche",
+    difficulte: "Difficile",
+    recompense: 770,
+    question: "Trouve et colorie les billes !",
+    objet: "billes"
   },
   {
-    id: "dragon-cache",
+    id: "coupe",
+    type: "cherche",
+    difficulte: "Difficile",
+    recompense: 700,
+    question: "Trouve et colorie la coupe !",
+    objet: "coupe"
+  },
+  {
+    id: "poissons-bleus",
     type: "cherche",
     difficulte: "Expert",
-    recompense: 900,
-    question: "Trouve et colorie un petit dragon caché dans l'image !",
-    objet: "dragon"
+    recompense: 1000,
+    question: "Trouve et colorie les minuscules poissons bleus !",
+    objet: "poissons bleus"
   },
   {
-    id: "guitare",
+    id: "billes-transparentes",
     type: "cherche",
-    difficulte: "Moyen",
-    recompense: 420,
-    question: "Trouve et colorie une guitare dans l'image !",
-    objet: "guitare"
-  }
+    difficulte: "Expert",
+    recompense: 1250,
+    question: "Trouve et colorie les minuscules billes transparentes !",
+    objet: "billes transparentes"
+  },
 ];
 
 function obtenirDefiDuJour(date) {

@@ -1244,34 +1244,70 @@ function fermerCalendrier() {
 function afficherCalendrier() {
   const cases = document.getElementById("casesCalendrier");
   const maintenant = new Date();
+
   const annee = maintenant.getFullYear();
   const mois = maintenant.getMonth();
   const jour = maintenant.getDate();
 
-  document.getElementById("moisCalendrier").textContent =
-    maintenant.toLocaleDateString("fr-FR", {
-      month: "long",
-      year: "numeric"
-    });
+  const moisTexte = maintenant.toLocaleDateString("fr-FR", {
+    month: "long",
+    year: "numeric"
+  });
 
-  const cleMois = annee + "-" + mois;
-  const cleJour = cleMois + "-" + jour;
-  const dejaOuvert = localStorage.getItem("caseOuverte");
+  document.getElementById("moisCalendrier").textContent =
+    moisTexte.charAt(0).toUpperCase() + moisTexte.slice(1);
+
+  const cleMois =
+    annee + "-" + String(mois + 1).padStart(2, "0");
+
+  const cleRecompenses = "recompensesCalendrier_" + cleMois;
+  const cleOuverture = "caseOuverte_" + cleMois;
+
+  // Mélange les récompenses une seule fois pour ce mois
+  let recompensesMois = JSON.parse(
+    localStorage.getItem(cleRecompenses) || "null"
+  );
+
+  if (!Array.isArray(recompensesMois) ||
+      recompensesMois.length !== 31) {
+
+    recompensesMois = [...recompensesCalendrier];
+
+    for (let i = recompensesMois.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+
+      [recompensesMois[i], recompensesMois[j]] =
+        [recompensesMois[j], recompensesMois[i]];
+    }
+
+    localStorage.setItem(
+      cleRecompenses,
+      JSON.stringify(recompensesMois)
+    );
+  }
+
+  const dejaOuvert = localStorage.getItem(cleOuverture);
 
   cases.innerHTML = "";
 
-  const joursDansMois = new Date(annee, mois + 1, 0).getDate();
+  const joursDansMois =
+    new Date(annee, mois + 1, 0).getDate();
 
   for (let i = 1; i <= joursDansMois; i++) {
     const bouton = document.createElement("button");
-    bouton.textContent = i <= jour ? "🎁 " + i : "🔒 " + i;
-    bouton.disabled = i !== jour || dejaOuvert === cleJour;
+
+    bouton.textContent =
+      i <= jour ? "🎁 " + i : "🔒 " + i;
+
+    bouton.disabled =
+      i !== jour || dejaOuvert === String(jour);
 
     bouton.onclick = function() {
-      if (localStorage.getItem("caseOuverte") === cleJour) return;
+      if (localStorage.getItem(cleOuverture) === String(jour)) {
+        return;
+      }
 
-      let gain = recompensesCalendrier[(i - 1) % recompensesCalendrier.length];
-
+      let gain = recompensesMois[i - 1];
       const hasard = Math.random();
 
       if (hasard < 0.02) {
@@ -1285,7 +1321,9 @@ function afficherCalendrier() {
 
       coins += gain;
       sauvegarderPieces();
-      localStorage.setItem("caseOuverte", cleJour);
+
+      localStorage.setItem(cleOuverture, String(jour));
+
       updateScreen();
       afficherCalendrier();
 
@@ -1297,7 +1335,6 @@ function afficherCalendrier() {
     cases.appendChild(bouton);
   }
 }
-
 // ==========================================
 // BOUTIQUE
 // ==========================================

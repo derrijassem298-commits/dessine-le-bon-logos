@@ -796,6 +796,10 @@ function afficherSceneRecherche() {
   const objet = defiActuel.objet || "";
   const fichier = images[objet];
 
+  const image = document.getElementById("imageRecherche");
+  const zoneDessin = document.getElementById("zoneDessinPrincipale");
+  const emplacement = document.getElementById("emplacementDessinDefi");
+
   if (!fichier) {
     document.getElementById("contenuDefi").innerHTML +=
       "<p>Image introuvable pour cet objet : " + objet + "</p>";
@@ -804,17 +808,16 @@ function afficherSceneRecherche() {
 
   objetRechercheSelectionne = false;
 
-  document.getElementById("contenuDefi").innerHTML += `
-    <p>Retrouve cet objet : <strong>${objet}</strong></p>
-    <div id="sceneRecherche">
-      <img
-        id="imageRecherche"
-        src="${fichier}"
-        alt="Image du défi cherche et trouve"
-      >
-    </div>
-    <p>Quand tu as trouvé l'objet, tu pourras le colorier avec les outils du jeu.</p>
-  `;
+  document.getElementById("contenuDefi").innerHTML +=
+    "<p>Retrouve et colorie : <strong>" + objet + "</strong></p>";
+
+  image.src = fichier;
+  image.style.display = "block";
+
+  emplacement.appendChild(zoneDessin);
+  zoneDessin.style.display = "block";
+
+  clearCanvas();
 }
 
 function arreterMinuterieMode() {

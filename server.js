@@ -843,11 +843,17 @@ app.post("/api/defi-du-jour/reussite", verifierConnexion, async (req, res) => {
         ? defi.reponse
         : [defi.reponse];
 
-      const reponsePropre = normaliser(reponse || "");
+    const reponsePropre = normaliser(reponse || "")
+  .replace(/^(le|la|les|un|une|des|l')\s*/i, "")
+  .trim();
+      
+     correct = reponsesAcceptees.some(valeur => {
+  const valeurPropre = normaliser(valeur || "")
+    .replace(/^(le|la|les|un|une|des|l')\s*/i, "")
+    .trim();
 
-      correct = reponsesAcceptees.some(
-        valeur => normaliser(valeur) === reponsePropre
-      );
+  return valeurPropre === reponsePropre;
+});
 
       if (!correct) {
         return res.status(400).json({ erreur: "Mauvaise réponse." });

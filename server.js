@@ -409,9 +409,10 @@ function normaliser(texte) {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/[.,!?']/g, "")
-    .trim()
-    .replace(/\s+/g, " ");
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\b(le|la|les|un|une|des|l)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 // Demande à l'IA de vérifier une image.

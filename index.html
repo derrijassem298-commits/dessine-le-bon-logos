@@ -273,22 +273,23 @@ main.game-ended #pageAccueil > :not(#end):not(footer){
 #couleurRecherche{margin:8px}
   /* Agrandir le tableau uniquement dans les défis */
 #defis.panel {
-  width: 96%;
-  max-width: 1300px;
+  width: 96% !important;
+  max-width: 1500px !important;
   box-sizing: border-box;
   margin-left: auto;
   margin-right: auto;
 }
 
 #defis #zoneDessinPrincipale {
-  width: 100%;
-  max-width: 1200px;
+  width: 100% !important;
+  max-width: 1400px !important;
   margin: 0 auto;
 }
 
-#defis #imageRecherche,
-#defis #canvas {
-  max-width: 1200px;
+#defis #zoneDessinPrincipale canvas,
+#defis #imageRecherche {
+  width: 100% !important;
+  max-width: 1400px !important;
 }
 </style>
 </head>

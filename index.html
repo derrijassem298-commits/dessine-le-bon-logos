@@ -1450,9 +1450,11 @@ function ouvrirBoutique() {
 function fermerBoutique() {
   document.getElementById("boutique").style.display = "none";
   document.getElementById("boutique").classList.add("hidden");
-  document.getElementById("pageAccueil").style.display = "block";
-}
 
+  document.getElementById("pageAccueil").style.display = "block";
+  document.getElementById("pageAccueil").classList.remove("hidden");
+}
+  
 function acheterObjet(nom) {
   const objet = objetsBoutique.find(o => o.nom === nom);
   if (!objet) return;
